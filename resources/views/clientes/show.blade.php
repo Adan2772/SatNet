@@ -62,6 +62,10 @@
                                                    class="font-mono text-xs text-brand-600 hover:text-brand-700">
                                                     {{ $pago->recibo->folio }} ↗
                                                 </a>
+                                                <a href="{{ route('recibos.show', $pago->recibo) }}?descargar=1"
+                                                   class="ml-2 text-xs text-ink/50 hover:text-brand-600" title="Descargar PDF">
+                                                    ⬇
+                                                </a>
                                             @else
                                                 <span class="text-xs text-ink/40">—</span>
                                             @endif

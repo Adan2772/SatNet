@@ -53,7 +53,15 @@
                                     </a>
                                 </td>
                                 <td class="px-4 py-3 text-ink/60">{{ $pago->suscripcion->plan->nombre }}</td>
-                                <td class="px-4 py-3 font-mono text-xs text-ink/50">{{ $pago->recibo->folio ?? '—' }}</td>
+                                <td class="px-4 py-3 font-mono text-xs text-ink/50">
+                                    @if ($pago->recibo)
+                                        <a href="{{ route('recibos.show', $pago->recibo) }}?descargar=1" class="hover:text-brand-600" title="Descargar PDF">
+                                            {{ $pago->recibo->folio }} ⬇
+                                        </a>
+                                    @else
+                                        —
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3 text-right font-mono tabular-nums">${{ number_format($pago->monto, 2) }}</td>
                             </tr>
                         @endforeach
