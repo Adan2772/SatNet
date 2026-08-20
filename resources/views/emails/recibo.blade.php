@@ -35,6 +35,11 @@
                 </table>
             </td>
         </tr>
+        <tr>
+            <td style="padding-top:16px; font-size:11px; color:#5a6b80; text-align:center;">
+                Este recibo es un comprobante interno de pago y no constituye un comprobante fiscal válido.
+            </td>
+        </tr>
     </table>
 </body>
 </html>

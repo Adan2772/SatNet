@@ -59,6 +59,9 @@
 
     <div class="total">Total pagado: ${{ number_format($recibo->pago->monto, 2) }}</div>
 
-    <div class="footer">Generado automáticamente por {{ config('app.name') }} el {{ now()->translatedFormat('d/m/Y H:i') }}.</div>
+    <div class="footer">
+        Generado automáticamente por {{ config('app.name') }} el {{ now()->translatedFormat('d/m/Y H:i') }}.<br>
+        Este recibo es un comprobante interno de pago y no constituye un comprobante fiscal válido.
+    </div>
 </body>
 </html>
