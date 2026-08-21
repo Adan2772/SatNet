@@ -2,8 +2,9 @@
 <html>
 <head>
     <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <style>
-        body { font-family: Helvetica, Arial, sans-serif; color: #16233a; font-size: 12px; }
+        body { font-family: 'DejaVu Sans', sans-serif; color: #16233a; font-size: 12px; }
         .header { border-bottom: 2px solid #0f2e5c; padding-bottom: 12px; margin-bottom: 20px; }
         .header table { width: 100%; border-collapse: collapse; }
         .header td { vertical-align: middle; }
