@@ -27,12 +27,13 @@ class PagoController extends Controller
     {
         $datos = $request->validate([
             'monto' => ['required', 'numeric', 'min:0'],
+            'fecha_pago' => ['required', 'date'],
             'notas' => ['nullable', 'string', 'max:255'],
         ]);
 
         $pago = $suscripcion->pagos()->create([
             'monto' => $datos['monto'],
-            'fecha_pago' => now()->toDateString(),
+            'fecha_pago' => $datos['fecha_pago'],
             'notas' => $datos['notas'] ?? null,
         ]);
 
@@ -64,6 +65,7 @@ class PagoController extends Controller
 
         $datos = $request->validate([
             'monto' => ['required', 'numeric', 'min:0'],
+            'fecha_pago' => ['required', 'date'],
             'notas' => ['nullable', 'string', 'max:255'],
         ]);
 

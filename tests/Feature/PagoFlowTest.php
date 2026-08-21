@@ -26,6 +26,7 @@ class PagoFlowTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), [
             'monto' => 350,
+            'fecha_pago' => now()->toDateString(),
             'notas' => 'Pago de prueba',
         ]);
 
@@ -52,6 +53,7 @@ class PagoFlowTest extends TestCase
 
         $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), [
             'monto' => 200,
+            'fecha_pago' => now()->toDateString(),
         ]);
 
         Mail::assertNothingSent();
@@ -66,6 +68,7 @@ class PagoFlowTest extends TestCase
 
         $this->actingAs($admin)->put(route('suscripciones.pagos.update', [$suscripcion, $pago]), [
             'monto' => 275.50,
+            'fecha_pago' => now()->toDateString(),
             'notas' => 'Corregido',
         ])->assertRedirect(route('clientes.show', $suscripcion->cliente));
 
@@ -82,7 +85,7 @@ class PagoFlowTest extends TestCase
         ]);
         $fechaOriginal = $suscripcion->fecha_proximo_pago->copy();
 
-        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300]);
+        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300, 'fecha_pago' => now()->toDateString()]);
 
         $suscripcion->refresh();
         $pago = $suscripcion->pagos()->first();
@@ -106,11 +109,11 @@ class PagoFlowTest extends TestCase
             'dia_pago' => now()->day,
         ]);
 
-        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300]);
+        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300, 'fecha_pago' => now()->toDateString()]);
         $suscripcion->refresh();
         $primerPago = $suscripcion->pagos()->first();
 
-        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300]);
+        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300, 'fecha_pago' => now()->toDateString()]);
         $suscripcion->refresh();
 
         $this->actingAs($admin)

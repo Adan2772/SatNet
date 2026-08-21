@@ -14,6 +14,13 @@
         </div>
 
         <div>
+            <label for="fecha_pago" class="mb-1 block text-sm font-medium text-ink/80">Fecha de pago</label>
+            <input id="fecha_pago" type="date" name="fecha_pago" value="{{ old('fecha_pago', $pago->fecha_pago->toDateString()) }}" required
+                   class="w-full rounded-lg border border-brand-100 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+            @error('fecha_pago') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
             <label for="notas" class="mb-1 block text-sm font-medium text-ink/80">Notas (opcional)</label>
             <input id="notas" name="notas" value="{{ old('notas', $pago->notas) }}"
                    class="w-full rounded-lg border border-brand-100 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">

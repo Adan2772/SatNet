@@ -105,6 +105,12 @@
                                    class="w-full rounded-lg border border-brand-100 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                         </div>
                         <div>
+                            <label for="fecha_pago" class="mb-1 block text-xs font-medium text-ink/70">Fecha de pago</label>
+                            <input id="fecha_pago" type="date" name="fecha_pago"
+                                   value="{{ now()->toDateString() }}" required
+                                   class="w-full rounded-lg border border-brand-100 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                        </div>
+                        <div>
                             <label for="notas" class="mb-1 block text-xs font-medium text-ink/70">Notas (opcional)</label>
                             <input id="notas" name="notas"
                                    class="w-full rounded-lg border border-brand-100 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">

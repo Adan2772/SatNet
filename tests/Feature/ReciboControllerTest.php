@@ -15,7 +15,7 @@ class ReciboControllerTest extends TestCase
     {
         $admin = User::factory()->create();
         $suscripcion = Suscripcion::factory()->venceEn(0)->create();
-        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300]);
+        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300, 'fecha_pago' => now()->toDateString()]);
         $recibo = $suscripcion->pagos()->first()->recibo;
 
         $response = $this->actingAs($admin)->get(route('recibos.show', $recibo));
@@ -29,7 +29,7 @@ class ReciboControllerTest extends TestCase
     {
         $admin = User::factory()->create();
         $suscripcion = Suscripcion::factory()->venceEn(0)->create();
-        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300]);
+        $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300, 'fecha_pago' => now()->toDateString()]);
         $recibo = $suscripcion->pagos()->first()->recibo;
 
         $response = $this->actingAs($admin)->get(route('recibos.show', $recibo).'?descargar=1');
