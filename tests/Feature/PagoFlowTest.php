@@ -100,7 +100,7 @@ class PagoFlowTest extends TestCase
         $this->assertDatabaseMissing('recibos', ['pago_id' => $pago->id]);
     }
 
-    public function test_no_se_puede_anular_un_pago_que_no_es_el_mas_reciente(): void
+    public function test_eliminar_un_pago_que_no_es_el_mas_reciente_no_afecta_el_proximo_vencimiento(): void
     {
         Mail::fake();
 
@@ -115,11 +115,17 @@ class PagoFlowTest extends TestCase
 
         $this->actingAs($admin)->post(route('suscripciones.pagos.store', $suscripcion), ['monto' => 300, 'fecha_pago' => now()->toDateString()]);
         $suscripcion->refresh();
+        $fechaProximoPagoAntes = $suscripcion->fecha_proximo_pago->copy();
 
         $this->actingAs($admin)
             ->delete(route('suscripciones.pagos.destroy', [$suscripcion, $primerPago]))
-            ->assertSessionHas('error');
+            ->assertSessionHas('status');
 
-        $this->assertDatabaseHas('pagos', ['id' => $primerPago->id]);
+        $this->assertDatabaseMissing('pagos', ['id' => $primerPago->id]);
+        $this->assertDatabaseMissing('recibos', ['pago_id' => $primerPago->id]);
+        $this->assertSame(
+            $fechaProximoPagoAntes->format('Y-m-d'),
+            $suscripcion->refresh()->fecha_proximo_pago->format('Y-m-d')
+        );
     }
 }

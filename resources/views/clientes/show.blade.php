@@ -78,6 +78,12 @@
                                                     @csrf @method('DELETE')
                                                     <button class="ml-3 font-medium text-rose-600 hover:text-rose-700">Anular</button>
                                                 </form>
+                                            @else
+                                                <form method="POST" action="{{ route('suscripciones.pagos.destroy', [$suscripcion, $pago]) }}" class="inline"
+                                                      onsubmit="return confirm('¿Eliminar este pago y su comprobante? No afecta la fecha de próximo vencimiento.');">
+                                                    @csrf @method('DELETE')
+                                                    <button class="ml-3 font-medium text-rose-600 hover:text-rose-700">Eliminar</button>
+                                                </form>
                                             @endif
                                         </td>
                                     </tr>

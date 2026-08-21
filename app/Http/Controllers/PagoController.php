@@ -81,24 +81,23 @@ class PagoController extends Controller
         abort_unless($pago->suscripcion_id === $suscripcion->id, 404);
 
         $masReciente = $suscripcion->pagos()->orderByDesc('fecha_pago')->orderByDesc('id')->first();
+        $esElMasReciente = $masReciente && $pago->id === $masReciente->id;
 
-        if (! $masReciente || $pago->id !== $masReciente->id) {
-            return redirect()
-                ->route('clientes.show', $suscripcion->cliente)
-                ->with('error', 'Solo se puede anular el pago más reciente de esta suscripción.');
+        if ($esElMasReciente) {
+            $suscripcion->update([
+                'fecha_proximo_pago' => Suscripcion::cicloAnterior(
+                    $suscripcion->fecha_proximo_pago,
+                    $suscripcion->dia_pago,
+                ),
+            ]);
         }
-
-        $suscripcion->update([
-            'fecha_proximo_pago' => Suscripcion::cicloAnterior(
-                $suscripcion->fecha_proximo_pago,
-                $suscripcion->dia_pago,
-            ),
-        ]);
 
         $pago->delete();
 
         return redirect()
             ->route('clientes.show', $suscripcion->cliente)
-            ->with('status', 'Pago anulado y próximo vencimiento restaurado.');
+            ->with('status', $esElMasReciente
+                ? 'Pago anulado y próximo vencimiento restaurado.'
+                : 'Pago y comprobante eliminados.');
     }
 }

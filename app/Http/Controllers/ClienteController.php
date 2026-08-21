@@ -63,7 +63,8 @@ class ClienteController extends Controller
         $cliente->suscripciones()->create([
             'plan_id' => $datos['plan_id'],
             'dia_pago' => $datos['dia_pago'],
-            'fecha_proximo_pago' => Suscripcion::calcularProximaFecha((int) $datos['dia_pago']),
+            'fecha_proximo_pago' => $datos['fecha_proximo_pago']
+                ?? Suscripcion::calcularProximaFecha((int) $datos['dia_pago']),
         ]);
 
         return redirect()
@@ -107,9 +108,10 @@ class ClienteController extends Controller
             $suscripcion->update([
                 'plan_id' => $datos['plan_id'],
                 'dia_pago' => $datos['dia_pago'],
-                'fecha_proximo_pago' => $cambioDia
-                    ? Suscripcion::calcularProximaFecha((int) $datos['dia_pago'])
-                    : $suscripcion->fecha_proximo_pago,
+                'fecha_proximo_pago' => $datos['fecha_proximo_pago']
+                    ?? ($cambioDia
+                        ? Suscripcion::calcularProximaFecha((int) $datos['dia_pago'])
+                        : $suscripcion->fecha_proximo_pago),
             ]);
         }
 
@@ -148,6 +150,7 @@ class ClienteController extends Controller
             'direccion' => ['nullable', 'string', 'max:255'],
             'plan_id' => ['required', 'exists:planes,id'],
             'dia_pago' => ['required', 'integer', 'min:1', 'max:31'],
+            'fecha_proximo_pago' => ['nullable', 'date'],
         ]);
     }
 }

@@ -58,6 +58,15 @@
             </div>
         </div>
 
+        <div>
+            <label for="fecha_proximo_pago" class="mb-1 block text-sm font-medium text-ink/80">Próximo pago (opcional)</label>
+            <input id="fecha_proximo_pago" type="date" name="fecha_proximo_pago"
+                   value="{{ old('fecha_proximo_pago', $suscripcion->fecha_proximo_pago?->toDateString()) }}"
+                   class="w-full rounded-lg border border-brand-100 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+            <p class="mt-1 text-xs text-ink/50">Déjalo vacío para calcularlo automáticamente según el día de pago.</p>
+            @error('fecha_proximo_pago') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+        </div>
+
         <div class="flex items-center gap-3 pt-2">
             <button type="submit" class="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-600">
                 {{ $editando ? 'Guardar cambios' : 'Crear cliente' }}
