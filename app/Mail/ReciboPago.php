@@ -38,7 +38,7 @@ class ReciboPago extends Mailable
      */
     public function attachments(): array
     {
-        $pdf = Pdf::loadView('recibos.pdf', ['recibo' => $this->recibo]);
+        $pdf = Pdf::setOption('enable_font_subsetting', true)->loadView('recibos.pdf', ['recibo' => $this->recibo]);
 
         return [
             Attachment::fromData(fn () => $pdf->output(), $this->recibo->folio.'.pdf')

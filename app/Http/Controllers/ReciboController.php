@@ -13,7 +13,8 @@ class ReciboController extends Controller
     {
         $recibo->load('pago.suscripcion.cliente', 'pago.suscripcion.plan');
 
-        $pdf = Pdf::loadView('recibos.pdf', ['recibo' => $recibo]);
+        // Solo se incrustan las letras usadas: el PDF pesa ~30 KB en vez de ~900 KB (para WhatsApp).
+        $pdf = Pdf::setOption('enable_font_subsetting', true)->loadView('recibos.pdf', ['recibo' => $recibo]);
 
         return $request->boolean('descargar')
             ? $pdf->download($recibo->folio.'.pdf')

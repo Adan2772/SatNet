@@ -4,15 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Iniciar sesión — {{ config('app.name') }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/satnet-icon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/app-icon-192.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/app-icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <meta name="theme-color" content="#051121">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-full items-center justify-center font-sans text-white antialiased">
     <div class="w-full max-w-sm px-6 py-10">
-        <img src="{{ asset('images/satnet-logo-dark.svg') }}" alt="SATNET — internet satelital" class="mx-auto mb-8 h-24 w-auto">
+        <img src="{{ asset('images/satnet-app.png') }}" alt="SATNET" class="mx-auto mb-8 h-32 w-32 drop-shadow-xl">
 
         <h1 class="mb-1 text-center font-display text-2xl font-bold text-white">¡Hola! 👋</h1>
         <p class="mb-6 text-center text-lg text-white/70">Entra para ver los cobros de tus clientes.</p>

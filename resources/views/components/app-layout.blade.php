@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $title ?? 'Panel' }} — {{ config('app.name') }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/satnet-icon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/app-icon-192.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/app-icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <meta name="theme-color" content="#081a34">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
@@ -30,7 +30,7 @@
     <div class="min-h-full lg:grid lg:grid-cols-[240px_1fr]">
         {{-- Barra superior (solo celular) --}}
         <header class="sticky top-0 z-20 flex items-center gap-3 bg-brand-800 px-4 py-3 shadow-md lg:hidden">
-            <img src="{{ asset('images/satnet-icon.svg') }}" alt="" class="h-9 w-9 rounded-lg bg-white/10 p-1">
+            <img src="{{ asset('images/app-icon-192.png') }}" alt="" class="h-10 w-10">
             <span class="font-display text-xl font-bold text-white">{{ $title ?? config('app.name') }}</span>
         </header>
 
@@ -40,7 +40,7 @@
         <aside id="mobile-nav"
                class="fixed inset-y-0 left-0 z-40 flex w-80 max-w-[85vw] -translate-x-full flex-col overflow-y-auto bg-brand-800 transition-transform duration-200 ease-in-out lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:min-h-full lg:border-r lg:border-white/10">
             <div class="flex items-center justify-between px-5 py-4">
-                <img src="{{ asset('images/satnet-logo-dark.svg') }}" alt="SATNET — internet satelital" class="h-16 w-auto">
+                <img src="{{ asset('images/satnet-app.png') }}" alt="SATNET" class="h-20 w-20">
                 <button type="button" data-menu-close aria-label="Cerrar menú" class="rounded-xl p-2 text-white/80 hover:bg-white/10 lg:hidden">
                     <x-icon name="x" class="h-7 w-7" />
                 </button>

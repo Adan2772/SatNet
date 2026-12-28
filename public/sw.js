@@ -1,7 +1,7 @@
 // Service worker mínimo para que SATNET se pueda instalar como app en el teléfono.
 // Las páginas siempre se piden al servidor (los datos de cobros deben estar al día);
 // si no hay internet se muestra un aviso amable en lugar del error del navegador.
-const CACHE = 'satnet-v1';
+const CACHE = 'satnet-v2';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (event) => {

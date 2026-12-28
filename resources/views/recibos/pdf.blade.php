@@ -22,8 +22,8 @@
     <div class="header">
         <table>
             <tr>
-                <td style="width:38px;">
-                    <img src="{{ public_path('images/satnet-icon.svg') }}" style="width:30px;">
+                <td style="width:50px;">
+                    <img src="{{ public_path('images/recibo-logo.jpg') }}" style="width:40px; height:40px;">
                 </td>
                 <td>
                     <div class="brand">{{ config('app.name') }}</div>
