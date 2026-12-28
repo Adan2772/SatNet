@@ -11,21 +11,75 @@ class UsuarioTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_crea_un_usuario_nuevo(): void
+    public function test_crea_un_usuario_nuevo_con_pin_y_sin_correo(): void
     {
         $admin = User::factory()->create();
 
         $this->actingAs($admin)->post(route('usuarios.store'), [
             'name' => 'Nuevo Admin',
-            'email' => 'nuevo@satnet.test',
-            'password' => 'contrasena123',
-            'password_confirmation' => 'contrasena123',
+            'usuario' => 'Nuevo.Admin',
+            'email' => '',
+            'pin' => '2580',
+            'pin_confirmation' => '2580',
         ])->assertRedirect(route('usuarios.index'));
 
-        $this->assertDatabaseHas('users', ['email' => 'nuevo@satnet.test', 'name' => 'Nuevo Admin']);
+        $creado = User::where('usuario', 'nuevo.admin')->first();
+        $this->assertNotNull($creado);
+        $this->assertNull($creado->email);
+        $this->assertTrue(Hash::check('2580', $creado->password));
+    }
 
-        $creado = User::where('email', 'nuevo@satnet.test')->first();
-        $this->assertTrue(Hash::check('contrasena123', $creado->password));
+    public function test_rechaza_un_usuario_ya_registrado(): void
+    {
+        $admin = User::factory()->create();
+        User::factory()->create(['usuario' => 'ocupado']);
+
+        $this->actingAs($admin)->post(route('usuarios.store'), [
+            'name' => 'Otro',
+            'usuario' => 'ocupado',
+            'pin' => '2580',
+            'pin_confirmation' => '2580',
+        ])->assertSessionHasErrors('usuario');
+    }
+
+    public function test_rechaza_usuarios_con_espacios(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->post(route('usuarios.store'), [
+            'name' => 'Otro',
+            'usuario' => 'maria lopez',
+            'pin' => '2580',
+            'pin_confirmation' => '2580',
+        ])->assertSessionHasErrors('usuario');
+    }
+
+    public function test_el_pin_debe_ser_de_cuatro_numeros_y_no_facil(): void
+    {
+        $admin = User::factory()->create();
+
+        foreach (['123', '12345', 'abcd', '1111', '1234', '4321', '0123'] as $pin) {
+            $this->actingAs($admin)->post(route('usuarios.store'), [
+                'name' => 'Otro',
+                'usuario' => 'otro',
+                'pin' => $pin,
+                'pin_confirmation' => $pin,
+            ])->assertSessionHasErrors('pin');
+        }
+
+        $this->assertDatabaseMissing('users', ['usuario' => 'otro']);
+    }
+
+    public function test_el_pin_debe_coincidir_con_la_confirmacion(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->post(route('usuarios.store'), [
+            'name' => 'Otro',
+            'usuario' => 'otro',
+            'pin' => '2580',
+            'pin_confirmation' => '2581',
+        ])->assertSessionHasErrors('pin');
     }
 
     public function test_rechaza_un_correo_ya_registrado(): void
@@ -33,46 +87,47 @@ class UsuarioTest extends TestCase
         $admin = User::factory()->create();
         User::factory()->create(['email' => 'ocupado@satnet.test']);
 
-        $response = $this->actingAs($admin)->post(route('usuarios.store'), [
+        $this->actingAs($admin)->post(route('usuarios.store'), [
             'name' => 'Otro',
+            'usuario' => 'otro',
             'email' => 'ocupado@satnet.test',
-            'password' => 'contrasena123',
-            'password_confirmation' => 'contrasena123',
-        ]);
-
-        $response->assertSessionHasErrors('email');
+            'pin' => '2580',
+            'pin_confirmation' => '2580',
+        ])->assertSessionHasErrors('email');
     }
 
-    public function test_edita_nombre_y_correo_sin_tocar_la_contrasena(): void
+    public function test_edita_nombre_y_usuario_sin_tocar_el_pin(): void
     {
         $admin = User::factory()->create();
-        $usuario = User::factory()->create(['name' => 'Original', 'password' => Hash::make('original123')]);
+        $usuario = User::factory()->create(['name' => 'Original', 'password' => Hash::make('2580')]);
 
         $this->actingAs($admin)->put(route('usuarios.update', $usuario), [
             'name' => 'Actualizado',
+            'usuario' => 'actualizado',
             'email' => $usuario->email,
-            'password' => '',
-            'password_confirmation' => '',
+            'pin' => '',
+            'pin_confirmation' => '',
         ])->assertRedirect(route('usuarios.index'));
 
         $usuario->refresh();
         $this->assertSame('Actualizado', $usuario->name);
-        $this->assertTrue(Hash::check('original123', $usuario->password));
+        $this->assertSame('actualizado', $usuario->usuario);
+        $this->assertTrue(Hash::check('2580', $usuario->password));
     }
 
-    public function test_edita_la_contrasena_cuando_se_proporciona(): void
+    public function test_edita_el_pin_cuando_se_proporciona(): void
     {
         $admin = User::factory()->create();
         $usuario = User::factory()->create();
 
         $this->actingAs($admin)->put(route('usuarios.update', $usuario), [
             'name' => $usuario->name,
-            'email' => $usuario->email,
-            'password' => 'nuevaClave123',
-            'password_confirmation' => 'nuevaClave123',
+            'usuario' => $usuario->usuario,
+            'pin' => '7391',
+            'pin_confirmation' => '7391',
         ]);
 
-        $this->assertTrue(Hash::check('nuevaClave123', $usuario->refresh()->password));
+        $this->assertTrue(Hash::check('7391', $usuario->refresh()->password));
     }
 
     public function test_no_se_puede_eliminar_la_propia_cuenta(): void

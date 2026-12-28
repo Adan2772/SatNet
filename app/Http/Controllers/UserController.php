@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\Pin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -25,15 +26,11 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $datos = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
-        ]);
+        $datos = $this->validar($request, new User());
 
         User::create($datos);
 
-        return redirect()->route('usuarios.index')->with('status', 'Usuario creado correctamente.');
+        return redirect()->route('usuarios.index')->with('status', "Usuario {$datos['usuario']} creado. Ya puede entrar con su PIN.");
     }
 
     public function edit(User $usuario): View
@@ -43,17 +40,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $usuario): RedirectResponse
     {
-        $datos = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario->id)],
-            'password' => ['nullable', 'confirmed', Password::min(8)],
-        ]);
-
-        if (empty($datos['password'])) {
-            unset($datos['password']);
-        }
-
-        $usuario->update($datos);
+        $usuario->update($this->validar($request, $usuario));
 
         return redirect()->route('usuarios.index')->with('status', 'Usuario actualizado correctamente.');
     }
@@ -67,5 +54,38 @@ class UserController extends Controller
         $usuario->delete();
 
         return redirect()->route('usuarios.index')->with('status', 'Usuario eliminado.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validar(Request $request, User $usuario): array
+    {
+        $request->merge([
+            'usuario' => Str::lower(trim((string) $request->input('usuario'))),
+            'email' => trim((string) $request->input('email')) ?: null,
+        ]);
+
+        $datos = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'usuario' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9._-]+$/',
+                Rule::unique('users', 'usuario')->ignore($usuario->id)],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario->id)],
+            // Al crear el PIN es obligatorio; al editar, vacío significa "no cambiarlo".
+            'pin' => [$usuario->exists ? 'nullable' : 'required', 'confirmed', new Pin()],
+        ], [
+            'usuario.regex' => 'El usuario solo puede llevar letras sin acentos, números, punto o guion (sin espacios).',
+            'usuario.unique' => 'Ese usuario ya existe. Elige otro.',
+            'usuario.min' => 'El usuario debe tener al menos 3 letras.',
+            'pin.required' => 'Escribe un PIN de 4 números.',
+            'pin.confirmed' => 'Los dos PIN no coinciden.',
+        ]);
+
+        if (! empty($datos['pin'])) {
+            $datos['password'] = $datos['pin'];
+        }
+        unset($datos['pin']);
+
+        return $datos;
     }
 }

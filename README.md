@@ -17,11 +17,15 @@ php artisan serve
 
 Esto crea una base de datos SQLite local (`database/database.sqlite`) con datos de ejemplo: 3 ofertas de internet y 6 clientes con distintos estados de cobro.
 
-**Acceso de prueba:** `admin@satnet.test` / `password`
+**Acceso de prueba:** usuario `admin`, PIN `2468` (en una base recién sembrada con `php artisan migrate --seed`).
 
 ## Usuarios del panel
 
-`/usuarios` administra las cuentas que pueden iniciar sesión (nombre, correo, contraseña) — no confundir con `Cliente`, que son los clientes del ISP. No hay roles todavía: cualquier usuario autenticado puede gestionar a los demás. La única regla es que nadie puede eliminar su propia cuenta desde ahí, para no quedarse fuera del panel a mitad de sesión.
+`/usuarios` administra las cuentas que pueden iniciar sesión — no confundir con `Cliente`, que son los clientes del ISP. Se entra con un **usuario** (una palabra, sin espacios ni acentos) y un **PIN de 4 números**; no se aceptan PIN fáciles como `1111` o `1234`. El **correo es opcional** y solo sirve para recibir el resumen semanal de cobros. No hay roles todavía: cualquier usuario autenticado puede gestionar a los demás. La única regla es que nadie puede eliminar su propia cuenta desde ahí, para no quedarse fuera del panel a mitad de sesión.
+
+Como un PIN de 4 números se adivina probando, después de **5 intentos fallidos** ese usuario queda bloqueado **10 minutos** (además del límite general de 5 intentos por minuto por conexión).
+
+**Cuentas creadas antes del cambio a PIN:** su usuario se tomó de su correo (lo que va antes de la `@`; por ejemplo `admin@satnet.test` → `admin`) y su contraseña anterior sigue funcionando con el enlace "Entra con tu contraseña anterior" del login. Al entrar, cada quien debe ponerse un PIN en Usuarios.
 
 ## Recordatorios automáticos
 

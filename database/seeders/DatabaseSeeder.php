@@ -20,7 +20,9 @@ class DatabaseSeeder extends Seeder
     {
         User::factory()->create([
             'name' => 'Administrador SATNET',
+            'usuario' => 'admin',
             'email' => 'admin@satnet.test',
+            'password' => '2468',
         ]);
 
         $planBasico = Plan::create([

@@ -24,36 +24,42 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
+        <form method="POST" action="{{ route('login.store') }}" class="space-y-5" data-login>
             @csrf
             <div>
-                <label for="email" class="mb-1.5 block text-base font-semibold text-white/90">Tu correo</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
-                       autocomplete="username" inputmode="email" autocapitalize="none"
-                       class="w-full rounded-xl border-2 border-transparent bg-white px-4 py-3.5 text-lg text-ink focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/30">
+                <label for="usuario" class="mb-1.5 block text-base font-semibold text-white/90">Tu usuario</label>
+                <input id="usuario" name="usuario" value="{{ old('usuario') }}" required autofocus
+                       autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+                       placeholder="Ej. maria"
+                       class="w-full rounded-xl border-2 border-transparent bg-white px-4 py-3.5 text-lg text-ink placeholder:text-ink/40 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/30">
             </div>
             <div>
-                <label for="password" class="mb-1.5 block text-base font-semibold text-white/90">Tu contraseña</label>
+                <label for="pin" class="mb-1.5 block text-base font-semibold text-white/90" data-pin-etiqueta>Tu PIN (4 números)</label>
                 <div class="relative">
-                    <input id="password" type="password" name="password" required autocomplete="current-password"
-                           class="w-full rounded-xl border-2 border-transparent bg-white py-3.5 pl-4 pr-16 text-lg text-ink focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/30">
-                    <button type="button" data-ver-contrasena="password"
+                    <input id="pin" type="password" name="pin" required autocomplete="current-password"
+                           inputmode="numeric" pattern="[0-9]*" maxlength="4" data-pin
+                           class="w-full rounded-xl border-2 border-transparent bg-white py-3.5 pl-4 pr-20 text-center font-mono text-3xl tracking-[0.6em] text-ink focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/30">
+                    <button type="button" data-ver-contrasena="pin"
                             class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-sm font-bold text-brand-500">
                         Ver
                     </button>
                 </div>
+                <p class="mt-1.5 text-sm text-white/60" data-pin-ayuda>Al escribir el cuarto número entras solo.</p>
             </div>
             <label class="flex items-center gap-3 rounded-xl bg-white/5 px-4 py-3 text-base text-white/90">
                 <input type="checkbox" name="recordar" value="1" @checked(old('recordar', true))
                        class="h-6 w-6 rounded border-brand-200 text-brand-600 focus:ring-brand-300">
                 <span>
-                    No volver a pedir la contraseña en este teléfono
+                    No volver a pedir el PIN en este teléfono
                     <span class="block text-sm text-white/60">Quítala si el teléfono es compartido.</span>
                 </span>
             </label>
             <button type="submit"
                     class="w-full rounded-xl bg-accent px-4 py-4 text-xl font-bold text-white shadow-lg shadow-accent/30 hover:bg-brand-400 active:scale-[0.98]">
                 Entrar
+            </button>
+            <button type="button" data-contrasena-anterior class="w-full text-center text-sm font-semibold text-white/60 underline underline-offset-4">
+                ¿Todavía no tienes PIN? Entra con tu contraseña anterior
             </button>
         </form>
     </div>

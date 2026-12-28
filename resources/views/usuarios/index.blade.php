@@ -22,7 +22,8 @@
                                 <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-semibold text-brand-600">Tú</span>
                             @endif
                         </p>
-                        <p class="truncate text-base text-ink/70">{{ $usuario->email }}</p>
+                        <p class="truncate text-base text-ink/70">👤 {{ $usuario->usuario }}</p>
+                        <p class="truncate text-sm text-ink/60">{{ $usuario->email ?: 'Sin correo (no recibe el resumen semanal)' }}</p>
                     </div>
                 </div>
                 <div class="mt-3 grid grid-cols-2 gap-2 border-t border-brand-100 pt-3">

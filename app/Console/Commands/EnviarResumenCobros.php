@@ -28,10 +28,11 @@ class EnviarResumenCobros extends Command
         $tolerancia = $activas->where('estado', 'tolerancia')->sortBy('fecha_proximo_pago')->values();
         $vencidas = $activas->where('estado', 'vencido')->sortBy('fecha_proximo_pago')->values();
 
-        $usuarios = User::all();
+        // El correo de los usuarios es opcional: solo reciben el resumen quienes lo tienen registrado.
+        $usuarios = User::whereNotNull('email')->get();
 
         if ($usuarios->isEmpty()) {
-            $this->warn('No hay usuarios registrados; no se envió el resumen.');
+            $this->warn('No hay usuarios con correo registrado; no se envió el resumen.');
 
             return;
         }

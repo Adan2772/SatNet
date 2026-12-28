@@ -73,4 +73,17 @@ class ResumenCobrosCommandTest extends TestCase
             return $mail->proximas->pluck('id')->doesntContain($suscripcion->id);
         });
     }
+
+    public function test_no_envia_el_resumen_a_usuarios_sin_correo(): void
+    {
+        Mail::fake();
+
+        User::factory()->create(['email' => 'con-correo@satnet.test']);
+        User::factory()->create(['email' => null]);
+
+        $this->artisan('satnet:enviar-resumen-cobros')->assertSuccessful();
+
+        Mail::assertSent(ResumenCobros::class, 1);
+        Mail::assertSent(ResumenCobros::class, fn ($mail) => $mail->hasTo('con-correo@satnet.test'));
+    }
 }

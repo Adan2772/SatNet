@@ -14,35 +14,52 @@
 
         <div class="tarjeta-form">
             <div>
-                <label for="name" class="etiqueta">Nombre</label>
-                <input id="name" name="name" value="{{ old('name', $usuario->name) }}" required autocomplete="name" class="campo">
+                <label for="name" class="etiqueta">Nombre de la persona</label>
+                <input id="name" name="name" value="{{ old('name', $usuario->name) }}" required autocomplete="off"
+                       placeholder="Ej. María López" class="campo">
                 @error('name') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="email" class="etiqueta">Correo (con este entra)</label>
-                <input id="email" type="email" name="email" value="{{ old('email', $usuario->email) }}" required
-                       inputmode="email" autocapitalize="none" autocomplete="off" class="campo">
-                @error('email') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
+                <label for="usuario" class="etiqueta">Usuario (con este entra)</label>
+                <input id="usuario" name="usuario" value="{{ old('usuario', $usuario->usuario) }}" required
+                       minlength="3" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                       placeholder="Ej. maria" class="campo">
+                <p class="ayuda">Una sola palabra, sin espacios ni acentos. Ej. <strong>maria</strong> o <strong>juan.cobros</strong></p>
+                @error('usuario') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
             </div>
+        </div>
 
-            <div>
-                <label for="password" class="etiqueta">{{ $editando ? 'Nueva contraseña (si la quieres cambiar)' : 'Contraseña' }}</label>
-                <div class="relative">
-                    <input id="password" type="password" name="password" {{ $editando ? '' : 'required' }} autocomplete="new-password" class="campo pr-16">
-                    <button type="button" data-ver-contrasena="password"
-                            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-sm font-bold text-brand-500">Ver</button>
+        <div class="tarjeta-form">
+            <h2 class="font-display text-lg font-bold">🔢 {{ $editando ? 'Cambiar PIN' : 'PIN para entrar' }}</h2>
+            @if ($editando)
+                <p class="text-base text-ink/70">Déjalo vacío si no quieres cambiarlo.</p>
+            @endif
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="pin" class="etiqueta">PIN (4 números)</label>
+                    <input id="pin" type="password" name="pin" {{ $editando ? '' : 'required' }}
+                           inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"
+                           class="campo text-center font-mono text-2xl tracking-[0.5em]">
                 </div>
-                @error('password') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
-                @if ($editando)
-                    <p class="ayuda">Déjala en blanco para no cambiarla.</p>
-                @endif
+                <div>
+                    <label for="pin_confirmation" class="etiqueta">Repite el PIN</label>
+                    <input id="pin_confirmation" type="password" name="pin_confirmation" {{ $editando ? '' : 'required' }}
+                           inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"
+                           class="campo text-center font-mono text-2xl tracking-[0.5em]">
+                </div>
             </div>
+            <p class="ayuda">No se permiten PIN fáciles como 1111 o 1234.</p>
+            @error('pin') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
+        </div>
 
+        <div class="tarjeta-form">
             <div>
-                <label for="password_confirmation" class="etiqueta">Escribe la contraseña otra vez</label>
-                <input id="password_confirmation" type="password" name="password_confirmation" {{ $editando ? '' : 'required' }}
-                       autocomplete="new-password" class="campo">
+                <label for="email" class="etiqueta">Correo <span class="font-normal text-ink/60">(si quieres)</span></label>
+                <input id="email" type="email" name="email" value="{{ old('email', $usuario->email) }}"
+                       inputmode="email" autocapitalize="none" autocomplete="off" class="campo">
+                <p class="ayuda">Solo sirve para recibir cada semana el resumen de cobros. No se usa para entrar.</p>
+                @error('email') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
             </div>
         </div>
 

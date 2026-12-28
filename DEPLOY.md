@@ -180,3 +180,14 @@ Además de `build/` e `images/`, ahora `public_html` debe llevar estos archivos 
 - `images/app-icon-192.png` e `images/app-icon-512.png` — iconos de la app.
 
 Las tipografías ya no se descargan de Google: vienen dentro de `build/` al correr `npm run build`.
+
+---
+
+## Cambio de correo a usuario + PIN (al actualizar producción)
+
+Esta versión trae una migración nueva (`agregar_usuario_y_pin_a_users`). Después de subir el código, corre **`deploy.php?token=...&cmd=migrate`** como en la sección 8.
+
+- Cada cuenta existente recibe como **usuario** lo que va antes de la `@` de su correo (ej. `adanrodriguezsilva@gmail.com` → `adanrodriguezsilva`). Si dos se repiten, a la segunda se le agrega un número.
+- **Nadie se queda fuera:** en el login, tocar *"¿Todavía no tienes PIN? Entra con tu contraseña anterior"* y escribir el usuario y la contraseña de siempre.
+- Ya adentro: **Más → Usuarios → Editar** y poner un PIN de 4 números a cada cuenta. Puedes cambiar también el usuario por uno más corto (ej. `adan`).
+- El correo de los usuarios ahora es opcional; solo quienes lo tengan reciben el resumen semanal.

@@ -413,7 +413,51 @@ function iniciarUbicacion() {
     });
 }
 
+/* ---------- Inicio de sesión con PIN: solo números y entra solo al escribir el cuarto ---------- */
+function iniciarLoginConPin() {
+    const form = document.querySelector('[data-login]');
+
+    if (!form) {
+        return;
+    }
+
+    const usuario = form.querySelector('#usuario');
+    const pin = form.querySelector('[data-pin]');
+    let modoAnterior = false;
+
+    // Si regresó con error, el usuario ya viene escrito: el cursor va directo al PIN.
+    if (usuario.value) {
+        pin.focus();
+    }
+
+    pin.addEventListener('input', () => {
+        if (modoAnterior) {
+            return;
+        }
+        pin.value = pin.value.replace(/\D/g, '').slice(0, 4);
+        if (pin.value.length === 4 && usuario.value.trim()) {
+            form.requestSubmit();
+        }
+    });
+
+    // Cuentas creadas antes del cambio: permiten escribir su contraseña de letras una última vez.
+    form.querySelector('[data-contrasena-anterior]')?.addEventListener('click', (evento) => {
+        modoAnterior = true;
+        pin.removeAttribute('maxlength');
+        pin.removeAttribute('pattern');
+        pin.setAttribute('inputmode', 'text');
+        pin.classList.remove('text-center', 'font-mono', 'text-3xl', 'tracking-[0.6em]');
+        pin.classList.add('text-lg');
+        form.querySelector('[data-pin-etiqueta]').textContent = 'Tu contraseña anterior';
+        form.querySelector('[data-pin-ayuda]').textContent = 'Después de entrar, ve a Más → Usuarios y ponte un PIN de 4 números.';
+        evento.currentTarget.remove();
+        pin.value = '';
+        pin.focus();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    iniciarLoginConPin();
     iniciarMenu();
     iniciarConfirmaciones();
     iniciarBotonesDeEnvio();
