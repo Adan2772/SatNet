@@ -1,3 +1,12 @@
+/* Tipografías incluidas en el proyecto: no se descargan de Google en cada visita (ahorra datos móviles) */
+import '@fontsource/archivo/latin-600.css';
+import '@fontsource/archivo/latin-700.css';
+import '@fontsource/archivo/latin-800.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-700.css';
+
 /* ---------- Menú lateral (cajón del botón "Más" en celular) ---------- */
 function iniciarMenu() {
     const toggle = document.querySelector('[data-menu-toggle]');
@@ -284,6 +293,126 @@ function registrarServiceWorker() {
     window.addEventListener('appinstalled', () => botones.forEach((b) => b.classList.replace('flex', 'hidden')));
 }
 
+/* ---------- Compartir el PDF del recibo (WhatsApp, correo…) con el menú del teléfono ---------- */
+function iniciarCompartirRecibo() {
+    document.querySelectorAll('[data-compartir-recibo]').forEach((enlace) => {
+        enlace.addEventListener('click', async (evento) => {
+            // Sin soporte para compartir archivos (o sin HTTPS), el enlace simplemente descarga el PDF.
+            if (!navigator.canShare || !window.isSecureContext) {
+                return;
+            }
+
+            evento.preventDefault();
+            const texto = enlace.querySelector('[data-compartir-texto]');
+            const original = texto?.textContent;
+            if (texto) {
+                texto.textContent = 'Preparando…';
+            }
+
+            try {
+                const respuesta = await fetch(enlace.href, { credentials: 'same-origin' });
+                const archivo = new File([await respuesta.blob()], `${enlace.dataset.folio || 'recibo'}.pdf`, { type: 'application/pdf' });
+
+                if (navigator.canShare({ files: [archivo] })) {
+                    await navigator.share({ files: [archivo], title: `Recibo ${enlace.dataset.folio || ''}`.trim() });
+                } else {
+                    window.location.href = enlace.href;
+                }
+            } catch (error) {
+                // Si la persona cierra el menú de compartir no es un error; cualquier otro caso: descargar.
+                if (error?.name !== 'AbortError') {
+                    window.location.href = enlace.href;
+                }
+            } finally {
+                if (texto) {
+                    texto.textContent = original;
+                }
+            }
+        });
+    });
+}
+
+/* ---------- Botones que llenan un campo: "Precio del plan", "Hoy", "Ayer" ---------- */
+function iniciarAtajosDeValor() {
+    const activo = ['border-brand-500', 'bg-brand-50', 'text-brand-700'];
+    const inactivo = ['border-brand-100', 'bg-white'];
+
+    const marcarGrupo = (campo) => {
+        document.querySelectorAll(`[data-poner-valor="${campo.id}"][data-grupo]`).forEach((b) => {
+            const elegido = b.dataset.valor === campo.value;
+            b.classList.remove(...(elegido ? inactivo : activo));
+            b.classList.add(...(elegido ? activo : inactivo));
+        });
+    };
+
+    document.querySelectorAll('[data-poner-valor]').forEach((boton) => {
+        const campo = document.getElementById(boton.dataset.ponerValor);
+
+        if (!campo) {
+            return;
+        }
+
+        boton.addEventListener('click', () => {
+            campo.value = boton.dataset.valor;
+            campo.dispatchEvent(new Event('input', { bubbles: true }));
+            marcarGrupo(campo);
+        });
+
+        campo.addEventListener('change', () => marcarGrupo(campo));
+    });
+}
+
+/* ---------- Botón "Ver" para mostrar la contraseña mientras se escribe ---------- */
+function iniciarVerContrasena() {
+    document.querySelectorAll('[data-ver-contrasena]').forEach((boton) => {
+        const campo = document.getElementById(boton.dataset.verContrasena);
+
+        boton.addEventListener('click', () => {
+            const oculta = campo.type === 'password';
+            campo.type = oculta ? 'text' : 'password';
+            boton.textContent = oculta ? 'Ocultar' : 'Ver';
+            campo.focus();
+        });
+    });
+}
+
+/* ---------- "Usar mi ubicación actual": llena latitud y longitud con el GPS del teléfono ---------- */
+function iniciarUbicacion() {
+    const boton = document.querySelector('[data-ubicacion]');
+
+    if (!boton) {
+        return;
+    }
+
+    const estado = document.querySelector('[data-ubicacion-estado]');
+    const aviso = (texto) => {
+        if (estado) {
+            estado.textContent = texto;
+        }
+    };
+
+    if (!('geolocation' in navigator) || !window.isSecureContext) {
+        boton.disabled = true;
+        boton.classList.add('opacity-50');
+        aviso('La ubicación automática solo funciona cuando la página está publicada con https://. Puedes escribirla a mano.');
+        return;
+    }
+
+    boton.addEventListener('click', () => {
+        aviso('Buscando tu ubicación… (acepta el permiso si te lo pide)');
+        navigator.geolocation.getCurrentPosition(
+            (posicion) => {
+                document.getElementById('latitud').value = posicion.coords.latitude.toFixed(7);
+                document.getElementById('longitud').value = posicion.coords.longitude.toFixed(7);
+                aviso(`✅ Listo. Precisión aproximada: ${Math.round(posicion.coords.accuracy)} metros.`);
+                navigator.vibrate?.(40);
+            },
+            () => aviso('No se pudo obtener la ubicación. Revisa que el GPS esté prendido y que diste permiso.'),
+            { enableHighAccuracy: true, timeout: 20000 },
+        );
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     iniciarMenu();
     iniciarConfirmaciones();
@@ -292,5 +421,9 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarCelebracion();
     iniciarAvisos();
     iniciarBusquedaPorVoz();
+    iniciarCompartirRecibo();
+    iniciarAtajosDeValor();
+    iniciarVerContrasena();
+    iniciarUbicacion();
     registrarServiceWorker();
 });

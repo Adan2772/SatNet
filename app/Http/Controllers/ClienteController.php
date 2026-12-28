@@ -33,8 +33,15 @@ class ClienteController extends Controller
             );
         }
 
+        // En el celular se muestran de 25 en 25 con un botón "Ver más" para no gastar datos de más.
+        $pagina = max(1, (int) $request->query('pagina', 1));
+        $porPagina = 25;
+        $total = $clientes->count();
+
         return view('clientes.index', [
-            'clientes' => $clientes,
+            'clientes' => $clientes->take($pagina * $porPagina)->values(),
+            'total' => $total,
+            'siguientePagina' => $total > $pagina * $porPagina ? $pagina + 1 : null,
             'estadoFiltro' => $estado,
             'busqueda' => $busqueda,
         ]);

@@ -154,3 +154,29 @@ cPanel → *SSL/TLS Status* o *Let's Encrypt™ SSL* → activa el certificado g
 ## Notas para futuras actualizaciones
 
 Cuando haya cambios de código y quieras subir una nueva versión, dime y preparo un paquete actualizado (con `composer install --no-dev` y `npm run build` ya hechos, y el manifest de Vite ya copiado en ambos lados) para que solo subas y extraigas — recordando volver a aplicar la versión de PHP en MultiPHP Manager si reemplazas el `.htaccess`.
+
+---
+
+## Uso en el teléfono: HTTPS obligatorio
+
+Desde el rediseño para celular, varias funciones **solo trabajan si el sitio abre con `https://`** (el candado en la barra del navegador). Con `http://` la plataforma sigue funcionando, pero estas opciones se esconden o quedan desactivadas:
+
+| Función | Sin HTTPS |
+|---|---|
+| Instalar SATNET como app (icono en la pantalla del teléfono) | No aparece el botón "Instalar" |
+| Compartir el PDF del recibo directo a WhatsApp | Solo descarga el PDF |
+| "Usar mi ubicación actual" en la ficha de la antena | El botón queda desactivado |
+| Aviso amable de "No hay conexión" | Sale el error normal del navegador |
+
+**Cómo activarlo en HostGator:** cPanel → *SSL/TLS Status* → selecciona el dominio → **Run AutoSSL** (gratis). Cuando el candado aparezca, pon `APP_URL=https://tudominio` en el `.env` de producción.
+
+### Archivos públicos nuevos
+
+Además de `build/` e `images/`, ahora `public_html` debe llevar estos archivos (están en `public/` del proyecto):
+
+- `manifest.webmanifest` — nombre, colores e icono de la app instalable.
+- `sw.js` — service worker; **tiene que quedar en la raíz** de `public_html`, no en una subcarpeta.
+- `offline.html` — pantalla de "No hay conexión".
+- `images/app-icon-192.png` e `images/app-icon-512.png` — iconos de la app.
+
+Las tipografías ya no se descargan de Google: vienen dentro de `build/` al correr `npm run build`.

@@ -9,10 +9,22 @@ class CalendarioController extends Controller
 {
     public function index(): View
     {
-        $suscripciones = Suscripcion::query()
+        $activas = Suscripcion::query()
             ->activas()
             ->with(['cliente', 'plan'])
-            ->get()
+            ->get();
+
+        // Agenda para el celular: lo que hay que cobrar ya y en los próximos días, por fecha real de pago.
+        $hoy = today();
+        $porFecha = $activas->sortBy('fecha_proximo_pago');
+        $agenda = [
+            'atrasados' => $porFecha->filter(fn (Suscripcion $s) => $s->fecha_proximo_pago->lt($hoy)),
+            'hoy' => $porFecha->filter(fn (Suscripcion $s) => $s->fecha_proximo_pago->isSameDay($hoy)),
+            'semana' => $porFecha->filter(fn (Suscripcion $s) => $s->fecha_proximo_pago->gt($hoy)
+                && $s->fecha_proximo_pago->lte($hoy->copy()->addDays(7))),
+        ];
+
+        $suscripciones = $activas
             ->groupBy('dia_pago')
             ->sortKeys();
 
@@ -24,6 +36,7 @@ class CalendarioController extends Controller
 
         return view('calendario.index', [
             'grupos' => $grupos,
+            'agenda' => $agenda,
             'total' => $suscripciones->flatten()->count(),
         ]);
     }

@@ -1,7 +1,5 @@
 <x-app-layout :title="$cliente->nombre">
     @php
-        $colores = ['bg-sky-500', 'bg-violet-500', 'bg-pink-500', 'bg-orange-500', 'bg-teal-500', 'bg-indigo-500', 'bg-lime-600', 'bg-fuchsia-500'];
-        $colorAvatar = $colores[crc32($cliente->nombre) % count($colores)];
         $telefono = $cliente->telefonoDigitos();
         $inputClase = 'w-full rounded-xl border-2 border-brand-100 bg-white px-4 py-3 text-lg focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100';
     @endphp
@@ -13,9 +11,7 @@
     {{-- Encabezado del cliente --}}
     <div class="mt-3 rounded-2xl border border-brand-100 bg-white p-5 shadow-sm">
         <div class="flex items-center gap-4">
-            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white {{ $colorAvatar }}">
-                {{ $cliente->iniciales() }}
-            </span>
+            <x-avatar :nombre="$cliente->nombre" size="lg" />
             <div class="min-w-0">
                 <h1 class="font-display text-2xl font-bold leading-tight">{{ $cliente->nombre }}</h1>
                 <div class="mt-1.5">
@@ -118,6 +114,13 @@
                                 <div class="flex justify-between gap-3"><dt class="text-ink/70">Nodo</dt><dd class="text-right">{{ $suscripcion->enlace->nodo ?? '—' }}</dd></div>
                                 <div class="flex justify-between gap-3"><dt class="text-ink/70">Instalado</dt><dd>{{ $suscripcion->enlace->fecha_instalacion->translatedFormat('d M Y') }}</dd></div>
                             </dl>
+                            @if ($suscripcion->enlace->latitud && $suscripcion->enlace->longitud)
+                                <a href="https://www.google.com/maps/dir/?api=1&destination={{ $suscripcion->enlace->latitud }},{{ $suscripcion->enlace->longitud }}"
+                                   target="_blank" rel="noopener"
+                                   class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-accent-soft py-3 text-base font-bold text-brand-700">
+                                    📍 Cómo llegar (Google Maps)
+                                </a>
+                            @endif
                         @else
                             <p class="text-base text-ink/70">Todavía no se registraron los datos técnicos (IP, antena, nodo, fecha de instalación).</p>
                         @endif
@@ -164,10 +167,8 @@
                                            class="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2 text-base font-semibold text-brand-700 hover:bg-brand-100">
                                             🧾 {{ $pago->recibo->folio }}
                                         </a>
-                                        <a href="{{ route('recibos.show', $pago->recibo) }}?descargar=1"
-                                           class="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2 text-base font-semibold text-brand-700 hover:bg-brand-100">
-                                            ⬇ PDF
-                                        </a>
+                                        <x-compartir-recibo :url="route('recibos.show', $pago->recibo).'?descargar=1'" :folio="$pago->recibo->folio" texto="Compartir"
+                                            class="rounded-lg bg-brand-50 px-3 py-2 text-base font-semibold text-brand-700 hover:bg-brand-100" />
                                     @endif
                                     <a href="{{ route('suscripciones.pagos.edit', [$suscripcion, $pago]) }}"
                                        class="inline-flex items-center gap-1.5 rounded-lg border border-brand-100 px-3 py-2 text-base font-semibold hover:bg-brand-50">

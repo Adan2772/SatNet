@@ -2,8 +2,6 @@
 @props(['cliente', 'suscripcion' => null])
 
 @php
-    $colores = ['bg-sky-500', 'bg-violet-500', 'bg-pink-500', 'bg-orange-500', 'bg-teal-500', 'bg-indigo-500', 'bg-lime-600', 'bg-fuchsia-500'];
-    $colorAvatar = $colores[crc32($cliente->nombre) % count($colores)];
 
     $estado = $suscripcion?->estado;
     $borde = match (true) {
@@ -24,9 +22,7 @@
 
 <div {{ $attributes->merge(['class' => "rounded-2xl border border-l-8 border-brand-100 {$borde} bg-white shadow-sm ".($cliente->activo ? '' : 'opacity-60')]) }}>
     <a href="{{ route('clientes.show', $cliente) }}" class="flex items-center gap-3 p-4 active:bg-brand-50">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold text-white {{ $colorAvatar }}">
-            {{ $cliente->iniciales() }}
-        </span>
+        <x-avatar :nombre="$cliente->nombre" />
         <span class="min-w-0 flex-1">
             <span class="block truncate text-lg font-bold leading-tight">{{ $cliente->nombre }}</span>
             <span class="mt-0.5 block truncate text-base text-ink/70">{{ $suscripcion?->plan?->nombre ?? 'Sin plan' }}</span>
@@ -48,7 +44,7 @@
     </div>
 
     <div class="grid grid-cols-3 gap-2 border-t border-brand-100 p-3">
-        <a href="{{ route('clientes.show', $cliente) }}#registrar-pago"
+        <a href="{{ $suscripcion && $cliente->activo ? route('cobrar.show', $suscripcion) : route('clientes.show', $cliente).'#registrar-pago' }}"
            class="flex flex-col items-center justify-center gap-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white active:bg-emerald-700">
             <x-icon name="cash" class="h-6 w-6" /> Cobrar
         </a>

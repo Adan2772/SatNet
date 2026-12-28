@@ -61,7 +61,7 @@
         {{-- Celular: tarjetas con botones grandes --}}
         <div class="mt-5 grid gap-3 md:hidden">
             @foreach ($clientes as $cliente)
-                <x-cliente-card :cliente="$cliente" :suscripcion="$cliente->suscripcionActiva()" />
+                <x-cliente-card id="cliente-{{ $cliente->id }}" class="scroll-mt-20" :cliente="$cliente" :suscripcion="$cliente->suscripcionActiva()" />
             @endforeach
         </div>
 
@@ -103,7 +103,7 @@
                                         <a href="{{ $cliente->whatsappUrl() }}" target="_blank" rel="noopener" title="WhatsApp"
                                            class="rounded-lg bg-[#e7f8ee] p-2 text-[#128c4a] hover:bg-[#d2f2df]"><x-icon name="whatsapp" /></a>
                                     @endif
-                                    <a href="{{ route('clientes.show', $cliente) }}#registrar-pago" title="Cobrar"
+                                    <a href="{{ $suscripcion && $cliente->activo ? route('cobrar.show', $suscripcion) : route('clientes.show', $cliente).'#registrar-pago' }}" title="Cobrar"
                                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-700">
                                         <x-icon name="cash" class="h-4 w-4" /> Cobrar
                                     </a>
@@ -114,5 +114,13 @@
                 </tbody>
             </table>
         </div>
+
+        <p class="mt-4 text-center text-base text-ink/60">Mostrando {{ $clientes->count() }} de {{ $total }} clientes</p>
+        @if ($siguientePagina)
+            <a href="{{ route('clientes.index', array_filter(['estado' => $estadoFiltro, 'q' => $busqueda ?: null, 'pagina' => $siguientePagina])) }}#cliente-{{ $clientes->last()->id }}"
+               class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-200 bg-white py-3.5 text-lg font-bold text-brand-700 hover:bg-brand-50">
+                Ver más clientes ↓
+            </a>
+        @endif
     @endif
 </x-app-layout>

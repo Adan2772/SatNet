@@ -10,8 +10,6 @@
     <meta name="theme-color" content="#081a34">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full font-sans text-ink antialiased">
@@ -19,8 +17,9 @@
         $links = [
             ['route' => 'dashboard', 'label' => 'Inicio', 'icon' => 'home', 'barra' => true],
             ['route' => 'clientes.index', 'label' => 'Clientes', 'icon' => 'users', 'barra' => true, 'activa' => 'clientes.*'],
+            ['route' => 'cobrar', 'label' => 'Cobrar', 'icon' => 'cash', 'barra' => true, 'activa' => 'cobrar*', 'centro' => true],
             ['route' => 'calendario', 'label' => 'Calendario', 'icon' => 'calendar', 'barra' => true],
-            ['route' => 'reportes.pagos', 'label' => 'Cobros', 'icon' => 'chart', 'barra' => true, 'activa' => 'reportes.*'],
+            ['route' => 'reportes.pagos', 'label' => 'Reportes', 'icon' => 'chart', 'barra' => false, 'activa' => 'reportes.*'],
             ['route' => 'planes.index', 'label' => 'Ofertas', 'icon' => 'wifi', 'barra' => false, 'activa' => 'planes.*'],
             ['route' => 'usuarios.index', 'label' => 'Usuarios', 'icon' => 'user-cog', 'barra' => false, 'activa' => 'usuarios.*'],
         ];
@@ -74,13 +73,23 @@
              aria-label="Navegación principal">
             <div class="grid grid-cols-5">
                 @foreach (collect($links)->where('barra', true) as $link)
-                    <a href="{{ route($link['route']) }}"
-                       class="flex flex-col items-center gap-0.5 py-2 text-xs font-semibold {{ $esActiva($link) ? 'text-brand-600' : 'text-ink/60' }}">
-                        <span class="flex h-9 w-14 items-center justify-center rounded-full {{ $esActiva($link) ? 'bg-accent-soft' : '' }}">
-                            <x-icon :name="$link['icon']" class="h-6 w-6" />
-                        </span>
-                        {{ $link['label'] }}
-                    </a>
+                    @if (! empty($link['centro']))
+                        {{-- Botón central de cobro: más grande, verde y levantado --}}
+                        <a href="{{ route($link['route']) }}" class="flex flex-col items-center pb-2 text-xs font-bold text-emerald-700">
+                            <span class="-mt-6 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 active:scale-95 {{ $esActiva($link) ? 'ring-4 ring-emerald-200' : '' }}">
+                                <x-icon :name="$link['icon']" class="h-8 w-8" />
+                            </span>
+                            {{ $link['label'] }}
+                        </a>
+                    @else
+                        <a href="{{ route($link['route']) }}"
+                           class="flex flex-col items-center gap-0.5 py-2 text-xs font-semibold {{ $esActiva($link) ? 'text-brand-600' : 'text-ink/60' }}">
+                            <span class="flex h-9 w-14 items-center justify-center rounded-full {{ $esActiva($link) ? 'bg-accent-soft' : '' }}">
+                                <x-icon :name="$link['icon']" class="h-6 w-6" />
+                            </span>
+                            {{ $link['label'] }}
+                        </a>
+                    @endif
                 @endforeach
                 <button type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav"
                         class="flex flex-col items-center gap-0.5 py-2 text-xs font-semibold {{ $enMas ? 'text-brand-600' : 'text-ink/60' }}">
@@ -155,10 +164,12 @@
                             <x-icon name="whatsapp" class="h-6 w-6" /> Avisar por WhatsApp
                         </a>
                     @endif
-                    <a href="{{ route('recibos.show', $c['recibo_id']) }}" target="_blank"
-                       class="flex items-center justify-center gap-2 rounded-xl border-2 border-brand-100 py-3 text-lg font-bold text-brand-700 hover:bg-brand-50">
-                        🧾 Ver recibo
-                    </a>
+                    <x-compartir-recibo :url="route('recibos.show', $c['recibo_id']).'?descargar=1'" :folio="$c['folio']"
+                        class="flex items-center justify-center gap-2 rounded-xl border-2 border-brand-100 py-3 text-lg font-bold text-brand-700 hover:bg-brand-50" />
+                    @unless (request()->routeIs('clientes.show'))
+                        <a href="{{ route('clientes.show', $c['cliente_id']) }}"
+                           class="text-base font-semibold text-brand-500">Ver ficha del cliente</a>
+                    @endunless
                     <button type="button" data-celebrar-cerrar
                             class="rounded-xl bg-brand-500 py-3.5 text-lg font-bold text-white hover:bg-brand-600">Listo</button>
                 </div>

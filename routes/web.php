@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\CobroController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnlaceController;
 use App\Http\Controllers\PagoController;
@@ -26,6 +27,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('calendario', [CalendarioController::class, 'index'])->name('calendario');
+
+    Route::get('cobrar', [CobroController::class, 'index'])->name('cobrar');
+    Route::get('cobrar/{suscripcion}', [CobroController::class, 'show'])->name('cobrar.show');
 
     Route::resource('clientes', ClienteController::class);
     Route::post('clientes/{cliente}/toggle-activo', [ClienteController::class, 'toggleActivo'])

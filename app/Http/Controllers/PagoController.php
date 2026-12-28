@@ -59,8 +59,12 @@ class PagoController extends Controller
         $monto = '$'.number_format((float) $pago->monto, 2);
         $siguiente = $suscripcion->fresh()->fecha_proximo_pago;
 
-        return redirect()
-            ->route('clientes.show', $cliente)
+        // Desde el cobro rápido se regresa a la lista para seguir cobrando; si no, a la ficha del cliente.
+        $destino = $request->input('volver') === 'cobrar'
+            ? redirect()->route('cobrar')
+            : redirect()->route('clientes.show', $cliente);
+
+        return $destino
             ->with('status', $cliente->correo
                 ? "Pago registrado y recibo {$recibo->folio} enviado."
                 : "Pago registrado con el recibo {$recibo->folio}.")
@@ -69,6 +73,7 @@ class PagoController extends Controller
                 'cliente' => $cliente->nombre,
                 'folio' => $recibo->folio,
                 'recibo_id' => $recibo->id,
+                'cliente_id' => $cliente->id,
                 'correo' => $cliente->correo,
                 'siguiente' => $siguiente->translatedFormat('d \d\e F'),
                 'whatsapp' => $cliente->whatsappUrl(
