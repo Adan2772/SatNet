@@ -4,8 +4,7 @@
     <table role="presentation" width="100%" style="max-width:480px; margin:0 auto;">
         <tr>
             <td style="padding-bottom:20px;">
-                <span style="display:inline-block; width:32px; height:32px; line-height:32px; text-align:center; background:#0f2e5c; color:#fff; border-radius:8px; font-weight:bold;">S</span>
-                <span style="font-weight:bold; font-size:18px; margin-left:8px;">{{ config('app.name') }}</span>
+                @include('emails.partials.logo')
             </td>
         </tr>
         <tr>
