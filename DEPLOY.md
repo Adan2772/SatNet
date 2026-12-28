@@ -201,3 +201,13 @@ Esta versión trae la migración `cobrar_por_meses`. Después de subir el códig
 - A cada pago que ya existía se le asigna el mes que cubrió, contando hacia atrás desde el próximo pago de cada cliente.
 - A los clientes que ya estaban dados de baja se les toma como inicio de la suspensión la última vez que se modificó su registro. Los meses desde ese día no se les cobran.
 - Haz un respaldo de la base en phpMyAdmin (*Exportar*) antes de migrar.
+
+---
+
+## Paquetes de actualización: no incluir `public/.htaccess`
+
+Al actualizar el subdominio con un `.zip` que se extrae encima de `satnet-app/`, el paquete **no debe traer `public/.htaccess`**. Si lo trae, reemplaza el del servidor y se pierde la línea que MultiPHP Manager agrega para usar PHP 8.4: todas las páginas PHP responden error 500 sin mensaje (las imágenes sí cargan). Pasó el 28/12/2026.
+
+Si vuelve a pasar: cPanel → *MultiPHP Manager* → marca el subdominio → **PHP 8.4** → *Apply* (aunque ya diga 8.4).
+
+Tampoco deben ir `.env` (contraseñas de producción) ni `storage/`. `vendor/` solo hace falta si cambió `composer.lock`.
