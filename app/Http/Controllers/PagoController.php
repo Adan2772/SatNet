@@ -49,14 +49,33 @@ class PagoController extends Controller
             ),
         ]);
 
-        if ($suscripcion->cliente->correo) {
-            Mail::to($suscripcion->cliente->correo)->send(new ReciboPago($recibo));
+        $cliente = $suscripcion->cliente;
+
+        if ($cliente->correo) {
+            Mail::to($cliente->correo)->send(new ReciboPago($recibo));
             $recibo->update(['enviado_en' => now()]);
         }
 
+        $monto = '$'.number_format((float) $pago->monto, 2);
+        $siguiente = $suscripcion->fresh()->fecha_proximo_pago;
+
         return redirect()
-            ->route('clientes.show', $suscripcion->cliente)
-            ->with('status', "Pago registrado y recibo {$recibo->folio} enviado.");
+            ->route('clientes.show', $cliente)
+            ->with('status', $cliente->correo
+                ? "Pago registrado y recibo {$recibo->folio} enviado."
+                : "Pago registrado con el recibo {$recibo->folio}.")
+            ->with('celebrar', [
+                'monto' => $monto,
+                'cliente' => $cliente->nombre,
+                'folio' => $recibo->folio,
+                'recibo_id' => $recibo->id,
+                'correo' => $cliente->correo,
+                'siguiente' => $siguiente->translatedFormat('d \d\e F'),
+                'whatsapp' => $cliente->whatsappUrl(
+                    "Hola {$cliente->nombre}, recibimos tu pago de {$monto} (recibo {$recibo->folio}). "
+                    ."Tu próximo pago es el {$siguiente->translatedFormat('d \d\e F')}. ¡Gracias por tu preferencia! — ".config('app.name')
+                ),
+            ]);
     }
 
     public function update(Request $request, Suscripcion $suscripcion, Pago $pago): RedirectResponse

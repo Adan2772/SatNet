@@ -30,7 +30,9 @@
                         <td class="px-4 py-3 text-right text-xs">
                             <a href="{{ route('usuarios.edit', $usuario) }}" class="font-medium text-brand-600 hover:text-brand-700">Editar</a>
                             <form method="POST" action="{{ route('usuarios.destroy', $usuario) }}" class="inline"
-                                  onsubmit="return confirm('¿Eliminar a {{ $usuario->name }}?');">
+                                  data-confirm="¿Eliminar a {{ $usuario->name }}?"
+                                  data-confirm-detalle="Ya no podrá entrar al panel."
+                                  data-confirm-ok="Sí, eliminar">
                                 @csrf @method('DELETE')
                                 <button class="ml-3 font-medium text-rose-600 hover:text-rose-700">Eliminar</button>
                             </form>

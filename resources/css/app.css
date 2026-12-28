@@ -27,3 +27,47 @@
     --color-paper: #f3f6fa;
     --color-ink: #16233a;
 }
+
+/* Letra base un poco más grande para que se lea bien en el celular */
+html {
+    font-size: 106.25%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Animaciones suaves: la pantalla aparece, las ventanas suben y la palomita rebota */
+@theme {
+    --animate-entrada: entrada 0.35s ease-out both;
+    --animate-subir: subir 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    --animate-rebote: rebote 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.1s both;
+
+    @keyframes entrada {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes subir {
+        from { opacity: 0; transform: translateY(40px) scale(0.96); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes rebote {
+        from { opacity: 0; transform: scale(0.3); }
+        to { opacity: 1; transform: scale(1); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Campos de formulario cómodos de tocar en todas las pantallas (y sin zoom automático en iPhone) */
+@layer base {
+    input:not([type='checkbox']):not([type='radio']), select, textarea {
+        font-size: max(1rem, 16px);
+        min-height: 2.75rem;
+    }
+    button, a {
+        touch-action: manipulation;
+    }
+}

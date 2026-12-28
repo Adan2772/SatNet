@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sin internet — SATNET</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+               background: #f3f6fa; color: #16233a; font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
+        .caja { max-width: 360px; }
+        .icono { font-size: 64px; }
+        h1 { font-size: 26px; margin: 16px 0 8px; }
+        p { font-size: 18px; color: #4a5568; }
+        button { margin-top: 20px; width: 100%; padding: 16px; font-size: 20px; font-weight: 700; color: #fff;
+                 background: #1d5389; border: 0; border-radius: 14px; }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <div class="icono">📡</div>
+        <h1>No hay conexión</h1>
+        <p>Revisa que el teléfono tenga internet o datos, y vuelve a intentarlo.</p>
+        <button onclick="location.reload()">Intentar de nuevo</button>
+    </div>
+</body>
+</html>
