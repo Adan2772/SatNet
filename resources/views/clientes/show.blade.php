@@ -51,45 +51,39 @@
         <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
             {{-- Cobrar: primero en el celular, a la derecha en computadora --}}
             <div class="lg:order-2">
+                @php
+                    $adeudados = $suscripcion->mesesAdeudados();
+                    $puedeCobrar = $suscripcion->maximoMesesPorCobrar() > 0;
+                @endphp
                 <section id="registrar-pago" class="scroll-mt-20 rounded-2xl border-2 border-emerald-300 bg-emerald-50/50 p-5">
                     <h2 class="flex items-center gap-2 font-display text-xl font-bold text-emerald-800">
-                        <x-icon name="cash" class="h-7 w-7" /> Registrar pago
+                        <x-icon name="cash" class="h-7 w-7" /> Cobrar
                     </h2>
                     <dl class="mt-3 space-y-1.5 text-base">
                         <div class="flex justify-between gap-3"><dt class="text-ink/70">Plan</dt><dd class="text-right font-semibold">{{ $suscripcion->plan->nombre }}</dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-ink/70">Precio</dt><dd class="font-semibold tabular-nums">${{ number_format($suscripcion->plan->precio, 2) }}</dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-ink/70">Le toca pagar</dt><dd class="font-semibold">{{ $suscripcion->fecha_proximo_pago->translatedFormat('d \d\e F') }}</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-ink/70">Precio al mes</dt><dd class="font-semibold tabular-nums">${{ number_format($suscripcion->plan->precio, 2) }}</dd></div>
                     </dl>
-                    <form method="POST" action="{{ route('suscripciones.pagos.store', $suscripcion) }}" class="mt-4 space-y-4">
-                        @csrf
-                        <div>
-                            <label for="monto" class="mb-1 block text-base font-semibold">¿Cuánto pagó?</label>
-                            <div class="relative">
-                                <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl font-bold text-ink/50">$</span>
-                                <input id="monto" type="number" step="0.01" min="0" name="monto" inputmode="decimal"
-                                       value="{{ old('monto', $suscripcion->plan->precio) }}" required
-                                       class="{{ $inputClase }} pl-9 text-2xl font-bold tabular-nums">
-                            </div>
-                            @error('monto') <p class="mt-1 text-base font-semibold text-rose-600">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="fecha_pago" class="mb-1 block text-base font-semibold">¿Qué día pagó?</label>
-                            <input id="fecha_pago" type="date" name="fecha_pago"
-                                   value="{{ old('fecha_pago', now()->toDateString()) }}" required class="{{ $inputClase }}">
-                            @error('fecha_pago') <p class="mt-1 text-base font-semibold text-rose-600">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="notas" class="mb-1 block text-base font-semibold">Nota <span class="font-normal text-ink/60">(si quieres)</span></label>
-                            <input id="notas" name="notas" value="{{ old('notas') }}" placeholder="Ej. pagó en efectivo" class="{{ $inputClase }}">
-                        </div>
-                        <button type="submit"
-                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-4 text-xl font-bold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-700 active:scale-[0.98]">
-                            <x-icon name="check-circle" class="h-7 w-7" /> Guardar pago
-                        </button>
+
+                    @if ($suscripcion->inicioSuspension())
+                        <p class="mt-3 rounded-xl bg-gray-100 px-3 py-2 text-base text-gray-700">
+                            ⏸️ Dado de baja desde el {{ $suscripcion->inicioSuspension()->translatedFormat('d \d\e F') }}.
+                            Los meses de la baja no se cobran{{ $puedeCobrar ? '; solo lo que debía de antes.' : '.' }}
+                        </p>
+                    @endif
+
+                    @if ($puedeCobrar)
+                        <x-meses-debe :suscripcion="$suscripcion" :adeudados="$adeudados" class="mt-3" />
+                        <x-boton-cobrar :suscripcion="$suscripcion" :adeudados="$adeudados" class="mt-3" />
+                        <a href="{{ route('cobrar.show', $suscripcion) }}"
+                           class="mt-1 block py-2 text-center text-base font-semibold text-brand-500">
+                            {{ $adeudados->count() > 1 ? 'Pagó menos meses' : 'Pagó más de un mes' }}
+                        </a>
                         <p class="text-center text-sm text-ink/60">
                             {{ $cliente->correo ? 'Se le enviará el recibo por correo.' : 'Se generará su recibo.' }}
                         </p>
-                    </form>
+                    @else
+                        <p class="mt-3 text-base text-ink/70">No debe nada. Para volver a cobrarle, reactívalo con el botón de abajo.</p>
+                    @endif
                 </section>
 
                 {{-- Enlace técnico --}}
@@ -152,7 +146,10 @@
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <div class="text-2xl font-bold tabular-nums">${{ number_format($pago->monto, 2) }}</div>
-                                        <div class="text-base text-ink/70">{{ $pago->fecha_pago->translatedFormat('d \d\e F Y') }}</div>
+                                        @if ($pago->meses_texto)
+                                            <div class="text-base font-semibold text-emerald-800">🗓️ {{ $pago->meses_texto }}{{ $pago->cantidad_meses > 1 ? " ({$pago->cantidad_meses} meses)" : '' }}</div>
+                                        @endif
+                                        <div class="text-base text-ink/70">Pagó el {{ $pago->fecha_pago->translatedFormat('d \d\e F Y') }}</div>
                                         @if ($pago->notas)
                                             <div class="mt-1 text-base text-ink/70">📝 {{ $pago->notas }}</div>
                                         @endif
@@ -177,7 +174,7 @@
                                     <form method="POST" action="{{ route('suscripciones.pagos.destroy', [$suscripcion, $pago]) }}"
                                           data-confirm="{{ $esReciente ? '¿Anular este pago?' : '¿Eliminar este pago?' }}"
                                           data-confirm-detalle="{{ $esReciente
-                                              ? 'Se borra el pago de $'.number_format($pago->monto, 2).' y la fecha de próximo pago regresa a la anterior.'
+                                              ? 'Se borra el pago de $'.number_format($pago->monto, 2).' y el cliente vuelve a deber esos meses.'
                                               : 'Se borra el pago de $'.number_format($pago->monto, 2).' y su recibo. La fecha de próximo pago no cambia.' }}"
                                           data-confirm-ok="{{ $esReciente ? 'Sí, anular' : 'Sí, eliminar' }}">
                                         @csrf @method('DELETE')

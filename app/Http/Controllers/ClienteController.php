@@ -112,9 +112,14 @@ class ClienteController extends Controller
         if ($suscripcion = $cliente->suscripcionActiva()) {
             $cambioDia = (int) $datos['dia_pago'] !== $suscripcion->dia_pago;
 
+            $cambioFecha = $cambioDia || (isset($datos['fecha_proximo_pago'])
+                && $datos['fecha_proximo_pago'] !== $suscripcion->fecha_proximo_pago->toDateString());
+
             $suscripcion->update([
                 'plan_id' => $datos['plan_id'],
                 'dia_pago' => $datos['dia_pago'],
+                // Si se cambia la fecha a mano, se olvidan las suspensiones pendientes de brincar.
+                'huecos' => $cambioFecha ? null : $suscripcion->huecos,
                 'fecha_proximo_pago' => $datos['fecha_proximo_pago']
                     ?? ($cambioDia
                         ? Suscripcion::calcularProximaFecha((int) $datos['dia_pago'])
@@ -139,6 +144,11 @@ class ClienteController extends Controller
     public function toggleActivo(Cliente $cliente): RedirectResponse
     {
         $cliente->update(['activo' => ! $cliente->activo]);
+
+        // Mientras está dado de baja no se le cobran meses; al reactivarlo vuelve a contar desde hoy.
+        foreach ($cliente->suscripciones()->where('activa', true)->get() as $suscripcion) {
+            $cliente->activo ? $suscripcion->reactivar() : $suscripcion->suspender();
+        }
 
         return redirect()
             ->route('clientes.show', $cliente)

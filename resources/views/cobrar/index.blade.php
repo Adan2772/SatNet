@@ -2,7 +2,7 @@
     <x-pasos :actual="1" />
 
     <h1 class="mt-4 font-display text-2xl font-bold">¿Quién te está pagando?</h1>
-    <p class="mt-1 text-base text-ink/70">Toca al cliente. Primero salen los que deben.</p>
+    <p class="mt-1 text-base text-ink/70">Toca el botón verde cuando te pague. Primero salen los que deben.</p>
 
     <form method="GET" action="{{ route('cobrar') }}" class="mt-4 flex gap-2">
         <label class="relative flex-1">
@@ -33,22 +33,24 @@
             @foreach ($suscripciones as $suscripcion)
                 @php
                     $borde = ['vencido' => 'border-l-rose-500', 'tolerancia' => 'border-l-amber-400', 'al_dia' => 'border-l-emerald-500'][$suscripcion->estado] ?? '';
+                    $adeudados = $suscripcion->mesesAdeudados();
                 @endphp
-                <li>
-                    <a href="{{ route('cobrar.show', $suscripcion) }}"
-                       class="flex items-center gap-3 rounded-2xl border border-l-8 border-brand-100 {{ $borde }} bg-white p-3.5 shadow-sm transition active:scale-[0.98] active:bg-brand-50">
+                <li class="rounded-2xl border border-l-8 border-brand-100 {{ $borde }} bg-white p-3.5 shadow-sm">
+                    <a href="{{ route('cobrar.show', $suscripcion) }}" class="flex items-center gap-3">
                         <x-avatar :nombre="$suscripcion->cliente->nombre" />
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-lg font-bold leading-tight">{{ $suscripcion->cliente->nombre }}</span>
                             <span class="mt-1 flex flex-wrap items-center gap-2">
                                 <x-pill :estado="$suscripcion->estado" />
-                                <span class="text-sm text-ink/70">{{ $suscripcion->fecha_proximo_pago->translatedFormat('d M') }}</span>
+                                <span class="text-sm text-ink/70">${{ number_format($suscripcion->plan->precio, fmod((float) $suscripcion->plan->precio, 1) == 0 ? 0 : 2) }} al mes</span>
                             </span>
                         </span>
-                        <span class="text-right">
-                            <span class="block text-lg font-bold tabular-nums">${{ number_format($suscripcion->plan->precio, 0) }}</span>
-                            <x-icon name="chevron-right" class="ml-auto h-6 w-6 text-ink/40" />
-                        </span>
+                    </a>
+                    <x-meses-debe :suscripcion="$suscripcion" :adeudados="$adeudados" class="mt-2.5" />
+                    <x-boton-cobrar :suscripcion="$suscripcion" :adeudados="$adeudados" volver="cobrar" class="mt-2.5" />
+                    <a href="{{ route('cobrar.show', $suscripcion) }}"
+                       class="mt-1 block py-2 text-center text-base font-semibold text-brand-500">
+                        {{ $adeudados->count() > 1 ? 'Pagó menos meses' : 'Pagó más de un mes' }}
                     </a>
                 </li>
             @endforeach

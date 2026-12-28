@@ -29,7 +29,7 @@ class InterfazAmigableTest extends TestCase
 
         $response->assertOk()
             ->assertSee('¡Pago registrado!', escape: false)
-            ->assertSee('$350.00')
+            ->assertSee('$'.number_format($suscripcion->plan->precio, 2))
             ->assertSee('https://wa.me/525512345678', escape: false)
             ->assertSee('Este cliente no tiene correo registrado');
     }
@@ -56,6 +56,6 @@ class InterfazAmigableTest extends TestCase
 
         $this->get(route('dashboard'))->assertOk()->assertSee('por cobrar')->assertSee('data-contar', escape: false);
         $this->get(route('clientes.index'))->assertOk()->assertSee('Cobrar')->assertSee('data-voz', escape: false);
-        $this->get(route('clientes.show', Cliente::first()))->assertOk()->assertSee('Guardar pago')->assertSee('data-confirm', escape: false);
+        $this->get(route('clientes.show', Cliente::first()))->assertOk()->assertSee('Pagó')->assertSee('data-confirm-tono="exito"', escape: false);
     }
 }

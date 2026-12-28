@@ -37,7 +37,8 @@ class CobroController extends Controller
 
     public function show(Suscripcion $suscripcion): View
     {
-        abort_unless($suscripcion->activa && $suscripcion->cliente->activo, 404);
+        // A un cliente dado de baja solo se le pueden cobrar los meses que debía de antes de la baja.
+        abort_unless($suscripcion->activa && $suscripcion->maximoMesesPorCobrar() > 0, 404);
 
         $suscripcion->load(['cliente', 'plan']);
 

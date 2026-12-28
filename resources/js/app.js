@@ -72,6 +72,14 @@ function iniciarConfirmaciones() {
         detalle.textContent = form.dataset.confirmDetalle || '';
         detalle.classList.toggle('hidden', !form.dataset.confirmDetalle);
         ok.textContent = form.dataset.confirmOk || 'Sí, continuar';
+        // Tono verde para confirmar un cobro; rojo (el de siempre) para borrar o anular.
+        const exito = form.dataset.confirmTono === 'exito';
+        modal.querySelector('[data-confirmar-icono="peligro"]').classList.toggle('hidden', exito);
+        modal.querySelector('[data-confirmar-icono="exito"]').classList.toggle('hidden', !exito);
+        ok.classList.toggle('bg-rose-600', !exito);
+        ok.classList.toggle('hover:bg-rose-700', !exito);
+        ok.classList.toggle('bg-emerald-600', exito);
+        ok.classList.toggle('hover:bg-emerald-700', exito);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         cancelar.focus();
@@ -332,6 +340,50 @@ function iniciarCompartirRecibo() {
     });
 }
 
+/* ---------- Cobrar por meses: botones − y + que muestran qué meses cubre y cuánto es ---------- */
+function iniciarSelectorMeses() {
+    document.querySelectorAll('[data-selector-meses]').forEach((selector) => {
+        const opciones = JSON.parse(selector.dataset.opciones || '{}');
+        const campo = selector.querySelector('input[name="meses"]');
+        const menos = selector.querySelector('[data-meses-menos]');
+        const mas = selector.querySelector('[data-meses-mas]');
+        const maximo = Number(campo.max) || 1;
+        const form = selector.closest('form');
+
+        const mostrar = () => {
+            let n = Math.round(Number(campo.value)) || 1;
+            n = Math.min(Math.max(n, 1), maximo);
+            const opcion = opciones[n];
+
+            if (!opcion) {
+                return;
+            }
+
+            menos.disabled = n <= 1;
+            mas.disabled = n >= maximo;
+            selector.querySelector('[data-meses-palabra]').textContent = n === 1 ? 'mes' : 'meses';
+            selector.querySelector('[data-meses-texto]').textContent = opcion.texto;
+            selector.querySelector('[data-meses-cuenta]').textContent = opcion.cuenta;
+            form.querySelectorAll('[data-meses-total]').forEach((total) => { total.textContent = opcion.total; });
+        };
+
+        const cambiar = (paso) => {
+            const n = Math.min(Math.max((Math.round(Number(campo.value)) || 1) + paso, 1), maximo);
+            campo.value = n;
+            mostrar();
+
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        };
+
+        menos.addEventListener('click', () => cambiar(-1));
+        mas.addEventListener('click', () => cambiar(1));
+        campo.addEventListener('input', mostrar);
+        campo.addEventListener('change', () => cambiar(0));
+        mostrar();
+    });
+}
 /* ---------- Botones que llenan un campo: "Precio del plan", "Hoy", "Ayer" ---------- */
 function iniciarAtajosDeValor() {
     const activo = ['border-brand-500', 'bg-brand-50', 'text-brand-700'];
@@ -467,6 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarBusquedaPorVoz();
     iniciarCompartirRecibo();
     iniciarAtajosDeValor();
+    iniciarSelectorMeses();
     iniciarVerContrasena();
     iniciarUbicacion();
     registrarServiceWorker();

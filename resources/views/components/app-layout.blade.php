@@ -127,8 +127,11 @@
     <div id="confirmar" role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo"
          class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 p-4 sm:items-center">
         <div class="animate-subir w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
-            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+            <div data-confirmar-icono="peligro" class="mx-auto h-16 w-16 items-center justify-center rounded-full bg-rose-100 text-rose-600 [&:not(.hidden)]:flex">
                 <x-icon name="alert" class="h-9 w-9" />
+            </div>
+            <div data-confirmar-icono="exito" class="mx-auto hidden h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 [&:not(.hidden)]:flex">
+                <x-icon name="cash" class="h-9 w-9" />
             </div>
             <h2 id="confirmar-titulo" data-confirmar-titulo class="mt-4 font-display text-xl font-bold"></h2>
             <p data-confirmar-detalle class="mt-2 text-base text-ink/70"></p>
@@ -153,6 +156,9 @@
                 <p class="mt-2 text-3xl font-bold text-emerald-600">{{ $c['monto'] }}</p>
                 <p class="mt-1 text-lg font-semibold">{{ $c['cliente'] }}</p>
                 <div class="mt-4 space-y-1 rounded-2xl bg-paper p-4 text-left text-base">
+                    @if (! empty($c['meses']))
+                        <p>🗓️ {{ ($c['cantidad_meses'] ?? 1) === 1 ? 'Mes pagado' : ($c['cantidad_meses'].' meses pagados') }}: <strong>{{ $c['meses'] }}</strong></p>
+                    @endif
                     <p>🧾 Recibo <strong>{{ $c['folio'] }}</strong></p>
                     <p>📅 Siguiente pago: <strong>{{ $c['siguiente'] }}</strong></p>
                     <p>{{ $c['correo'] ? '📧 Recibo enviado a '.$c['correo'] : '📧 Este cliente no tiene correo registrado' }}</p>
@@ -172,6 +178,15 @@
                     @endunless
                     <button type="button" data-celebrar-cerrar
                             class="rounded-xl bg-brand-500 py-3.5 text-lg font-bold text-white hover:bg-brand-600">Listo</button>
+                    @if (! empty($c['pago_id']))
+                        <form method="POST" action="{{ route('suscripciones.pagos.destroy', [$c['suscripcion_id'], $c['pago_id']]) }}">
+                            @csrf @method('DELETE')
+                            @if ($c['volver'] ?? null)
+                                <input type="hidden" name="volver" value="{{ $c['volver'] }}">
+                            @endif
+                            <button class="w-full py-2 text-base font-semibold text-rose-600">↩️ Me equivoqué, deshacer este cobro</button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>

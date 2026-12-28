@@ -65,7 +65,7 @@ class CobroRapidoTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('cobrar.show', $suscripcion))
             ->assertOk()
-            ->assertSee('¿Cuánto te pagó?', escape: false);
+            ->assertSee('¿Cuántos meses pagó?', escape: false);
 
         $this->post(route('suscripciones.pagos.store', $suscripcion), [
             'monto' => 300,

@@ -191,3 +191,13 @@ Esta versión trae una migración nueva (`agregar_usuario_y_pin_a_users`). Despu
 - **Nadie se queda fuera:** en el login, tocar *"¿Todavía no tienes PIN? Entra con tu contraseña anterior"* y escribir el usuario y la contraseña de siempre.
 - Ya adentro: **Más → Usuarios → Editar** y poner un PIN de 4 números a cada cuenta. Puedes cambiar también el usuario por uno más corto (ej. `adan`).
 - El correo de los usuarios ahora es opcional; solo quienes lo tengan reciben el resumen semanal.
+
+---
+
+## Cobro por meses (al actualizar producción)
+
+Esta versión trae la migración `cobrar_por_meses`. Después de subir el código, corre **`deploy.php?token=...&cmd=migrate`** y luego **`cmd=cache-clear`**.
+
+- A cada pago que ya existía se le asigna el mes que cubrió, contando hacia atrás desde el próximo pago de cada cliente.
+- A los clientes que ya estaban dados de baja se les toma como inicio de la suspensión la última vez que se modificó su registro. Los meses desde ese día no se les cobran.
+- Haz un respaldo de la base en phpMyAdmin (*Exportar*) antes de migrar.

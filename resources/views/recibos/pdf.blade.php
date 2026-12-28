@@ -42,6 +42,18 @@
             <td class="label">Plan</td>
             <td class="valor">{{ $recibo->pago->suscripcion->plan->nombre }} ({{ $recibo->pago->suscripcion->plan->velocidad_mbps }} Mb)</td>
         </tr>
+        @if ($recibo->pago->meses_texto)
+            <tr>
+                <td class="label">{{ $recibo->pago->cantidad_meses === 1 ? 'Mes pagado' : 'Meses pagados' }}</td>
+                <td class="valor">{{ ucfirst($recibo->pago->meses_texto) }}</td>
+            </tr>
+            @if ($recibo->pago->cantidad_meses > 1)
+                <tr>
+                    <td class="label">Detalle</td>
+                    <td class="valor">{{ $recibo->pago->cantidad_meses }} meses × ${{ number_format($recibo->pago->monto / $recibo->pago->cantidad_meses, 2) }}</td>
+                </tr>
+            @endif
+        @endif
         <tr>
             <td class="label">Fecha de pago</td>
             <td class="valor">{{ $recibo->pago->fecha_pago->translatedFormat('d \d\e F \d\e Y') }}</td>

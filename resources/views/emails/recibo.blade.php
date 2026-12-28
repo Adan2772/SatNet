@@ -20,6 +20,12 @@
                         <td style="padding:6px 0; color:#5a6b80;">Folio</td>
                         <td style="padding:6px 0; text-align:right; font-weight:600;">{{ $recibo->folio }}</td>
                     </tr>
+                    @if ($recibo->pago->meses_texto)
+                        <tr>
+                            <td style="padding:6px 0; color:#5a6b80;">{{ $recibo->pago->cantidad_meses === 1 ? 'Mes pagado' : 'Meses pagados' }}</td>
+                            <td style="padding:6px 0; text-align:right; font-weight:600;">{{ ucfirst($recibo->pago->meses_texto) }}</td>
+                        </tr>
+                    @endif
                     <tr>
                         <td style="padding:6px 0; color:#5a6b80;">Fecha de pago</td>
                         <td style="padding:6px 0; text-align:right; font-weight:600;">{{ $recibo->pago->fecha_pago->translatedFormat('d M Y') }}</td>

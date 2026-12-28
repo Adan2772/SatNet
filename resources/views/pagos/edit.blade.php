@@ -4,6 +4,10 @@
     </a>
     <h1 class="mt-3 font-display text-2xl font-bold">✏️ Corregir pago</h1>
     <p class="mt-1 text-base text-ink/70">{{ $suscripcion->cliente->nombre }} — pago del {{ $pago->fecha_pago->translatedFormat('d \d\e F Y') }}</p>
+    @if ($pago->meses_texto)
+        <p class="mt-1 text-base font-semibold text-emerald-800">🗓️ Cubre: {{ $pago->meses_texto }}</p>
+        <p class="text-sm text-ink/60">Para cambiar los meses, anula este pago y vuelve a cobrarlo.</p>
+    @endif
 
     <form method="POST" action="{{ route('suscripciones.pagos.update', [$suscripcion, $pago]) }}" class="mt-5 max-w-lg space-y-5">
         @csrf

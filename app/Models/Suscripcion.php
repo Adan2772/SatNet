@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 
 class Suscripcion extends Model
 {
@@ -22,11 +23,15 @@ class Suscripcion extends Model
         'dia_pago',
         'fecha_proximo_pago',
         'activa',
+        'suspendida_desde',
+        'huecos',
     ];
 
     protected $casts = [
         'fecha_proximo_pago' => 'date',
         'activa' => 'boolean',
+        'suspendida_desde' => 'date',
+        'huecos' => 'array',
     ];
 
     public function cliente(): BelongsTo
@@ -96,6 +101,120 @@ class Suscripcion extends Model
         return $query->activas()
             ->whereDate('fecha_proximo_pago', '>', $hoy)
             ->whereDate('fecha_proximo_pago', '<=', $hoy->copy()->addDays($dias));
+    }
+
+    /** Máximo de meses que se pueden cobrar en un solo pago. */
+    public const MAX_MESES = 24;
+
+    /**
+     * Los próximos $cantidad meses por cobrar, empezando por fecha_proximo_pago (el mes más viejo
+     * sin pagar) y saltando las suspensiones ya terminadas. Devuelve también cómo queda la
+     * suscripción si se pagan todos esos meses.
+     *
+     * @return array{0: list<Carbon>, 1: array{fecha_proximo_pago: Carbon, dia_pago: int, huecos: ?array}}
+     */
+    public function recorrerMeses(int $cantidad): array
+    {
+        $corte = $this->fecha_proximo_pago->copy();
+        $dia = (int) $this->dia_pago;
+        $huecos = $this->huecos ?? [];
+        $meses = [];
+
+        for ($i = 0; $i < $cantidad; $i++) {
+            $meses[] = $corte->copy();
+
+            $corte = self::siguienteCiclo($corte, $dia);
+
+            // Si el siguiente mes cae dentro de una suspensión, se brinca hasta el día en que se reactivó.
+            while ($huecos !== [] && $corte->gte(Carbon::parse($huecos[0]['desde']))) {
+                $corte = Carbon::parse($huecos[0]['reinicio']);
+                $dia = $corte->day;
+                array_shift($huecos);
+            }
+        }
+
+        return [$meses, [
+            'fecha_proximo_pago' => $corte,
+            'dia_pago' => $dia,
+            'huecos' => $huecos === [] ? null : array_values($huecos),
+        ]];
+    }
+
+    /**
+     * Meses que ya le tocaba pagar y no ha pagado (hasta hoy). Si está dado de baja,
+     * solo cuentan los meses de antes de la baja.
+     *
+     * @return Collection<int, Carbon>
+     */
+    public function mesesAdeudados(): Collection
+    {
+        $hoy = Carbon::today();
+        $suspension = $this->inicioSuspension();
+
+        [$meses] = $this->recorrerMeses(self::MAX_MESES);
+
+        return collect($meses)
+            ->takeWhile(fn (Carbon $mes) => $mes->lte($hoy) && ($suspension === null || $mes->lt($suspension)))
+            ->values();
+    }
+
+    /**
+     * Cuántos meses se le pueden cobrar como máximo: si está dado de baja, solo lo que debía.
+     */
+    public function maximoMesesPorCobrar(): int
+    {
+        return $this->inicioSuspension() === null ? self::MAX_MESES : $this->mesesAdeudados()->count();
+    }
+
+    /** Desde cuándo está suspendido (dado de baja), o null si está activo. */
+    public function inicioSuspension(): ?Carbon
+    {
+        if ($this->suspendida_desde !== null) {
+            return $this->suspendida_desde;
+        }
+
+        return $this->cliente && ! $this->cliente->activo ? Carbon::today() : null;
+    }
+
+    /** Al dar de baja al cliente: desde hoy ya no se le cobran meses. */
+    public function suspender(?Carbon $fecha = null): void
+    {
+        if ($this->suspendida_desde === null) {
+            $this->update(['suspendida_desde' => ($fecha ?? Carbon::today())->toDateString()]);
+        }
+    }
+
+    /**
+     * Al reactivar: los meses de la suspensión no se cobran. Lo que debía de antes de la baja se
+     * sigue debiendo y, después de eso, el pago mensual vuelve a contar desde el día de hoy.
+     */
+    public function reactivar(?Carbon $fecha = null): void
+    {
+        $hoy = ($fecha ?? Carbon::today())->copy()->startOfDay();
+        $desde = $this->suspendida_desde;
+
+        if ($desde === null) {
+            return;
+        }
+
+        if ($this->fecha_proximo_pago->lt($desde) && $desde->lt($hoy)) {
+            // Debe meses de antes de la baja: al terminar de pagarlos, el siguiente mes es hoy.
+            $this->update([
+                'suspendida_desde' => null,
+                'huecos' => [...($this->huecos ?? []), ['desde' => $desde->toDateString(), 'reinicio' => $hoy->toDateString()]],
+            ]);
+        } elseif ($this->fecha_proximo_pago->lt($hoy)) {
+            // No debía nada (o la baja y el regreso fueron el mismo día): empieza a contar desde hoy.
+            $this->update([
+                'suspendida_desde' => null,
+                'huecos' => null,
+                'dia_pago' => $this->fecha_proximo_pago->lt($desde) ? $this->dia_pago : $hoy->day,
+                'fecha_proximo_pago' => $this->fecha_proximo_pago->lt($desde) ? $this->fecha_proximo_pago : $hoy,
+            ]);
+        } else {
+            // Ya tenía pagado por adelantado hasta después de hoy: se respeta.
+            $this->update(['suspendida_desde' => null, 'huecos' => null]);
+        }
     }
 
     /**

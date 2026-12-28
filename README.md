@@ -54,6 +54,12 @@ Cada `Suscripcion` puede tener un `Enlace` (1 a 1): nombre, IP asignada, MAC, ti
 
 Dar de baja a un cliente (`clientes.toggle-activo`) no lo borra: pone `clientes.activo` en falso, lo que automáticamente lo saca del dashboard, del filtro de cobro y de los recordatorios (`Suscripcion::scopeActivas`), sin perder su historial.
 
+### Cobro por meses completos
+
+Siempre se cobran meses completos: el monto es *meses × precio del plan* y no se puede escribir otra cantidad al cobrar (sí al corregir un pago ya hecho). `Suscripcion::mesesAdeudados()` cuenta los meses vencidos desde `fecha_proximo_pago` hasta hoy, y el botón verde de la lista `/cobrar` y de la ficha cobra todos en un toque, previa confirmación. Si paga menos, se cubren primero los más viejos; si está al día, el mismo botón adelanta meses. Cada `Pago` guarda en `meses` las fechas de corte que cubre y en `estado_anterior` cómo estaba la suscripción, para que **Anular** o **Deshacer** la regresen exacta.
+
+Los meses en que el cliente estuvo dado de baja **no se cobran**: al darlo de baja se guarda `suscripciones.suspendida_desde` y desde ese día ya no se acumulan meses. Al reactivarlo, si no debía nada, el pago mensual vuelve a contar desde ese día (cambia su día de pago). Si debía meses de antes de la baja, se le siguen cobrando y la suspensión queda en `suscripciones.huecos` para que, al terminar de pagarlos, el siguiente mes brinque al día en que volvió.
+
 ## Pruebas
 
 ```bash
