@@ -74,9 +74,10 @@ class ClienteController extends Controller
                 ?? Suscripcion::calcularProximaFecha((int) $datos['dia_pago']),
         ]);
 
+        // La ficha abre un aviso para mandarle su tarjeta de bienvenida por WhatsApp.
         return redirect()
             ->route('clientes.show', $cliente)
-            ->with('status', 'Cliente creado correctamente.');
+            ->with('nuevo_cliente', true);
     }
 
     public function show(Cliente $cliente): View

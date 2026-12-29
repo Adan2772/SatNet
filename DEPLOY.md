@@ -217,3 +217,7 @@ Tampoco deben ir `.env` (contraseñas de producción) ni `storage/`. `vendor/` s
 ## Recordatorios por WhatsApp (al actualizar producción)
 
 Esta versión trae la migración `create_avisos_whatsapp_table` (solo crea una tabla nueva, no cambia datos). Después de extraer el paquete, corre `deploy.php?token=...&cmd=migrate` y `cmd=cache-clear`, y borra `deploy.php`.
+
+## Tarjeta de bienvenida (al actualizar producción)
+
+Esta versión trae la migración `create_ajustes_table` (solo crea una tabla nueva, no cambia datos). Después de extraer el paquete, corre `deploy.php?token=...&cmd=migrate` **antes** de borrar `deploy.php`, luego `cmd=cache-clear`. Sin esa migración, la ficha del cliente da error 500. La imagen necesita la extensión GD de PHP con FreeType; `cmd=php-info` muestra si está.

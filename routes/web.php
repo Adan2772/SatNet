@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvisoWhatsappController;
+use App\Http\Controllers\BienvenidaController;
 use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CobroController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnlaceController;
+use App\Http\Controllers\NegocioController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ReciboController;
@@ -39,6 +41,11 @@ Route::middleware('auth')->group(function () {
     Route::resource('clientes', ClienteController::class);
     Route::post('clientes/{cliente}/toggle-activo', [ClienteController::class, 'toggleActivo'])
         ->name('clientes.toggle-activo');
+    Route::get('clientes/{cliente}/bienvenida', [BienvenidaController::class, 'show'])
+        ->name('clientes.bienvenida');
+
+    Route::get('negocio', [NegocioController::class, 'edit'])->name('negocio.edit');
+    Route::put('negocio', [NegocioController::class, 'update'])->name('negocio.update');
 
     Route::resource('planes', PlanController::class)
         ->parameters(['planes' => 'plan'])

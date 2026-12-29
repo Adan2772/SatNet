@@ -46,6 +46,12 @@ En local, los correos (recordatorios y recibos) no se envían de verdad: `MAIL_M
 
 `/avisar` lista a los clientes activos que ya deben al menos un mes, primero los que faltan por avisar hoy. El botón **Recordar por WhatsApp** (también en la lista de cobrar y en la ficha) abre `wa.me` con el mensaje armado por `Suscripcion::mensajeRecordatorio()`: cuándo terminó su periodo, cuántos meses debe y el total. El panel no envía nada por su cuenta: el operador toca *enviar* en WhatsApp. Al tocar el botón se anota el aviso en `avisos_whatsapp` (en segundo plano, con `fetch` + `keepalive`), para mostrar "Avisado hoy" o "Avisado hace 3 días" y no repetirlo.
 
+## Tarjeta de bienvenida
+
+Al crear un cliente, su ficha abre un aviso "¡Cliente registrado!" con el botón **Mandar bienvenida por WhatsApp**. El botón también queda en la ficha (sección *Bienvenida*). `clientes/{cliente}/bienvenida` genera con GD (`App\Support\TarjetaBienvenida`, fuentes DejaVu que ya trae dompdf) un PNG vertical de 1080 px con su paquete, la fecha de instalación (la del enlace o, si no hay, el alta), el día de pago, el primer o próximo pago, los días de tolerancia (`SATNET_TOLERANCIA_DIAS`) con su fecha límite, cómo pagar y el teléfono de contacto. El botón usa el menú de compartir del teléfono, porque `wa.me` no puede llevar imágenes; si el navegador no puede compartir archivos, descarga la imagen.
+
+Los textos del negocio (teléfono, formas de pago, datos de transferencia, dónde pagar, qué pasa si no pagan, mensaje importante) se editan en **Más → Datos de mi negocio** y se guardan en la tabla `ajustes`. Un dato vacío no sale en la tarjeta; uno que nunca se ha guardado usa su valor de fábrica (`Ajuste::valoresDeFabrica()`).
+
 ## Resumen semanal de cobros
 
 `php artisan satnet:enviar-resumen-cobros` le manda a cada usuario del panel (no a los clientes) un correo con tres listas: quién vence en los próximos `SATNET_AVISO_DIAS` días, quién está en tolerancia y quién está vencido. Corre solo cada semana (`routes/console.php`), el mismo día y hora configurados arriba. Sirve para no tener que entrar al panel a revisar el dashboard o el calendario de cobros — el aviso llega a la bandeja de entrada.

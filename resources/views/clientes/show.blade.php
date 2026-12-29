@@ -200,6 +200,40 @@
         </div>
     @endif
 
+    {{-- Tarjeta de bienvenida: imagen con su paquete, día de pago y tolerancia --}}
+    @if ($suscripcion && $cliente->activo)
+        <section class="mt-6 rounded-2xl border border-brand-100 bg-white p-5">
+            <h2 class="flex items-center gap-2 font-display text-xl font-bold">🎉 Bienvenida</h2>
+            <p class="mt-1 text-base text-ink/70">Una imagen con su paquete, su día de pago, los días de tolerancia y cómo pagar.</p>
+            <x-boton-bienvenida :cliente="$cliente" class="mt-3" />
+        </section>
+    @endif
+
+    {{-- Recién creado: se ofrece mandar la bienvenida de una vez --}}
+    @if (session('nuevo_cliente') && $suscripcion)
+        <div id="celebrar" role="dialog" aria-modal="true" aria-labelledby="bienvenida-titulo"
+             class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center">
+            <div class="animate-subir w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
+                <div class="animate-rebote mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/40">
+                    <x-icon name="check-circle" class="h-12 w-12" />
+                </div>
+                <h2 id="bienvenida-titulo" class="mt-4 font-display text-2xl font-bold">¡Cliente registrado! 🎉</h2>
+                <p class="mt-1 text-lg font-semibold">{{ $cliente->nombre }}</p>
+                <div class="mt-4 space-y-1 rounded-2xl bg-paper p-4 text-left text-base">
+                    <p>📡 Paquete: <strong>{{ $suscripcion->plan->nombre }}</strong></p>
+                    <p>📅 Paga el <strong>día {{ $suscripcion->dia_pago }} de cada mes</strong></p>
+                    <p>🗓️ Primer pago: <strong>{{ $suscripcion->fecha_proximo_pago->translatedFormat('j \d\e F Y') }}</strong></p>
+                </div>
+                <p class="mt-4 text-base text-ink/70">Mándale su tarjeta de bienvenida con estos datos.</p>
+                <div class="mt-3 grid gap-3">
+                    <x-boton-bienvenida :cliente="$cliente" />
+                    <button type="button" data-celebrar-cerrar
+                            class="rounded-xl bg-brand-500 py-3.5 text-lg font-bold text-white hover:bg-brand-600">Listo</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Opciones menos frecuentes, al final para no tocarlas por error --}}
     <section class="mt-10 border-t border-brand-100 pt-6">
         <h2 class="mb-3 text-base font-semibold text-ink/70">Más opciones</h2>

@@ -219,6 +219,11 @@ function iniciarCelebracion() {
         return;
     }
 
+    // Si el aviso viene dentro del contenido de la página, se pasa al frente de toda la pantalla.
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+
     lanzarConfeti();
     navigator.vibrate?.([60, 40, 60]);
 
@@ -319,10 +324,17 @@ function iniciarCompartirRecibo() {
 
             try {
                 const respuesta = await fetch(enlace.href, { credentials: 'same-origin' });
-                const archivo = new File([await respuesta.blob()], `${enlace.dataset.folio || 'recibo'}.pdf`, { type: 'application/pdf' });
+                // Sirve igual para el PDF del recibo y para la imagen de bienvenida.
+                const tipo = enlace.dataset.tipo || 'application/pdf';
+                const nombre = enlace.dataset.archivo || `${enlace.dataset.folio || 'recibo'}.pdf`;
+                const archivo = new File([await respuesta.blob()], nombre, { type: tipo });
 
                 if (navigator.canShare({ files: [archivo] })) {
-                    await navigator.share({ files: [archivo], title: `Recibo ${enlace.dataset.folio || ''}`.trim() });
+                    const datos = { files: [archivo], title: enlace.dataset.titulo || `Recibo ${enlace.dataset.folio || ''}`.trim() };
+                    if (enlace.dataset.texto) {
+                        datos.text = enlace.dataset.texto;
+                    }
+                    await navigator.share(datos);
                 } else {
                     window.location.href = enlace.href;
                 }

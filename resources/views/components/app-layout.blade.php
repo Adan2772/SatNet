@@ -24,6 +24,7 @@
             ['route' => 'reportes.pagos', 'label' => 'Reportes', 'icon' => 'chart', 'barra' => false, 'activa' => 'reportes.*'],
             ['route' => 'planes.index', 'label' => 'Ofertas', 'icon' => 'wifi', 'barra' => false, 'activa' => 'planes.*'],
             ['route' => 'usuarios.index', 'label' => 'Usuarios', 'icon' => 'user-cog', 'barra' => false, 'activa' => 'usuarios.*'],
+            ['route' => 'negocio.edit', 'label' => 'Datos de mi negocio', 'icon' => 'store', 'barra' => false, 'activa' => 'negocio.*'],
         ];
         $esActiva = fn (array $link) => request()->routeIs($link['activa'] ?? $link['route']);
         $enMas = collect($links)->where('barra', false)->contains(fn ($link) => $esActiva($link));
