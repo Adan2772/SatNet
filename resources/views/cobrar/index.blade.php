@@ -4,6 +4,16 @@
     <h1 class="mt-4 font-display text-2xl font-bold">¿Quién te está pagando?</h1>
     <p class="mt-1 text-base text-ink/70">Toca el botón verde cuando te pague. Primero salen los que deben.</p>
 
+    <a href="{{ route('avisos.index') }}"
+       class="mt-3 flex items-center gap-3 rounded-2xl border-2 border-[#25d366] bg-[#e7f8ee] p-3 text-[#0d6b39] active:scale-[0.98]">
+        <x-icon name="whatsapp" class="h-8 w-8" />
+        <span class="flex-1">
+            <span class="block text-base font-bold">Avisar a los que deben</span>
+            <span class="block text-sm">Recordatorio por WhatsApp, uno por uno</span>
+        </span>
+        <x-icon name="chevron-right" class="h-6 w-6" />
+    </a>
+
     <form method="GET" action="{{ route('cobrar') }}" class="mt-4 flex gap-2">
         <label class="relative flex-1">
             <span class="sr-only">Buscar cliente</span>
@@ -52,6 +62,7 @@
                        class="mt-1 block py-2 text-center text-base font-semibold text-brand-500">
                         {{ $adeudados->count() > 1 ? 'Pagó menos meses' : 'Pagó más de un mes' }}
                     </a>
+                    <x-boton-avisar :suscripcion="$suscripcion" :adeudados="$adeudados" class="mt-1 border-t border-brand-100 pt-3" />
                 </li>
             @endforeach
         </ul>

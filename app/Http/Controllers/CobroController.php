@@ -20,7 +20,7 @@ class CobroController extends Controller
 
         $suscripciones = Suscripcion::query()
             ->activas()
-            ->with(['cliente', 'plan'])
+            ->with(['cliente', 'plan', 'ultimoAvisoWhatsapp'])
             ->when($busqueda !== '', fn ($query) => $query->whereHas('cliente', function ($q) use ($busqueda) {
                 $q->where('nombre', 'like', "%{$busqueda}%")
                     ->orWhere('telefono', 'like', "%{$busqueda}%");

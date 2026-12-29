@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Panel' }} — {{ config('app.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/app-icon-192.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -19,6 +20,7 @@
             ['route' => 'clientes.index', 'label' => 'Clientes', 'icon' => 'users', 'barra' => true, 'activa' => 'clientes.*'],
             ['route' => 'cobrar', 'label' => 'Cobrar', 'icon' => 'cash', 'barra' => true, 'activa' => 'cobrar*', 'centro' => true],
             ['route' => 'calendario', 'label' => 'Calendario', 'icon' => 'calendar', 'barra' => true],
+            ['route' => 'avisos.index', 'label' => 'Avisar por WhatsApp', 'icon' => 'whatsapp', 'barra' => false],
             ['route' => 'reportes.pagos', 'label' => 'Reportes', 'icon' => 'chart', 'barra' => false, 'activa' => 'reportes.*'],
             ['route' => 'planes.index', 'label' => 'Ofertas', 'icon' => 'wifi', 'barra' => false, 'activa' => 'planes.*'],
             ['route' => 'usuarios.index', 'label' => 'Usuarios', 'icon' => 'user-cog', 'barra' => false, 'activa' => 'usuarios.*'],

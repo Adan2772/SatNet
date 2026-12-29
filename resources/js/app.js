@@ -340,6 +340,37 @@ function iniciarCompartirRecibo() {
     });
 }
 
+/* ---------- "Recordar por WhatsApp": el enlace abre WhatsApp y aquí se anota el aviso ---------- */
+function iniciarAvisosWhatsapp() {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+
+    document.addEventListener('click', (evento) => {
+        const enlace = evento.target.closest('[data-registrar-aviso]');
+
+        if (!enlace || !token) {
+            return;
+        }
+
+        // No se detiene el clic: WhatsApp se abre igual. El aviso se anota en segundo plano
+        // (keepalive lo deja terminar aunque el teléfono cambie a la app de WhatsApp).
+        fetch(enlace.dataset.registrarAviso, {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' },
+        })
+            .then((respuesta) => (respuesta.ok ? respuesta.json() : null))
+            .then((datos) => {
+                const estado = enlace.parentElement.querySelector('[data-aviso-estado]');
+
+                if (datos && estado) {
+                    estado.textContent = `✓ ${datos.estado}`;
+                    estado.classList.remove('text-ink/60');
+                    estado.classList.add('font-semibold', 'text-emerald-700');
+                }
+            })
+            .catch(() => {});
+    });
+}
 /* ---------- Cobrar por meses: botones − y + que muestran qué meses cubre y cuánto es ---------- */
 function iniciarSelectorMeses() {
     document.querySelectorAll('[data-selector-meses]').forEach((selector) => {
@@ -520,6 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
     iniciarCompartirRecibo();
     iniciarAtajosDeValor();
     iniciarSelectorMeses();
+    iniciarAvisosWhatsapp();
     iniciarVerContrasena();
     iniciarUbicacion();
     registrarServiceWorker();

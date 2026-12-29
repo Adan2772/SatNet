@@ -211,3 +211,9 @@ Al actualizar el subdominio con un `.zip` que se extrae encima de `satnet-app/`,
 Si vuelve a pasar: cPanel → *MultiPHP Manager* → marca el subdominio → **PHP 8.4** → *Apply* (aunque ya diga 8.4).
 
 Tampoco deben ir `.env` (contraseñas de producción) ni `storage/`. `vendor/` solo hace falta si cambió `composer.lock`.
+
+---
+
+## Recordatorios por WhatsApp (al actualizar producción)
+
+Esta versión trae la migración `create_avisos_whatsapp_table` (solo crea una tabla nueva, no cambia datos). Después de extraer el paquete, corre `deploy.php?token=...&cmd=migrate` y `cmd=cache-clear`, y borra `deploy.php`.

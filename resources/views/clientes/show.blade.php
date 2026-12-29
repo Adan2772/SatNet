@@ -81,6 +81,9 @@
                         <p class="text-center text-sm text-ink/60">
                             {{ $cliente->correo ? 'Se le enviará el recibo por correo.' : 'Se generará su recibo.' }}
                         </p>
+                        @if ($cliente->activo)
+                            <x-boton-avisar :suscripcion="$suscripcion" :adeudados="$adeudados" class="mt-4 border-t border-emerald-200 pt-4" />
+                        @endif
                     @else
                         <p class="mt-3 text-base text-ink/70">No debe nada. Para volver a cobrarle, reactívalo con el botón de abajo.</p>
                     @endif

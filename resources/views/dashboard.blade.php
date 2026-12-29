@@ -51,6 +51,20 @@
         @endforeach
     </div>
 
+    @if ($enTolerancia + $vencidos > 0)
+        <a href="{{ route('avisos.index') }}"
+           class="mt-3 flex items-center gap-4 rounded-2xl border-2 border-[#25d366] bg-[#e7f8ee] p-4 text-[#0d6b39] transition active:scale-[0.98]">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-white">
+                <x-icon name="whatsapp" class="h-7 w-7" />
+            </span>
+            <span class="flex-1">
+                <span class="block text-lg font-bold">Avisar por WhatsApp</span>
+                <span class="block text-base">{{ $enTolerancia + $vencidos === 1 ? '1 cliente debe' : ($enTolerancia + $vencidos).' clientes deben' }}. Recuérdales con un toque.</span>
+            </span>
+            <x-icon name="chevron-right" class="h-6 w-6" />
+        </a>
+    @endif
+
     <a href="{{ route('reportes.pagos') }}" class="mt-3 flex items-center gap-4 rounded-2xl border-2 border-brand-100 bg-white p-4 transition active:scale-[0.98]">
         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-white">
             <x-icon name="cash" class="h-7 w-7" />

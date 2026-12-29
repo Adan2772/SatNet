@@ -42,6 +42,10 @@ En local, los correos (recordatorios y recibos) no se envían de verdad: `MAIL_M
 - **`SATNET_AVISO_DIAS`** (3): con cuántos días de anticipación se marca una suscripción como "próxima a vencer" en el resumen semanal.
 - **`SATNET_RESUMEN_DIA_SEMANA`** (1 = lunes) y **`SATNET_RESUMEN_HORA`** (08:00): cuándo se envía el resumen semanal a los usuarios del panel.
 
+## Recordatorios por WhatsApp
+
+`/avisar` lista a los clientes activos que ya deben al menos un mes, primero los que faltan por avisar hoy. El botón **Recordar por WhatsApp** (también en la lista de cobrar y en la ficha) abre `wa.me` con el mensaje armado por `Suscripcion::mensajeRecordatorio()`: cuándo terminó su periodo, cuántos meses debe y el total. El panel no envía nada por su cuenta: el operador toca *enviar* en WhatsApp. Al tocar el botón se anota el aviso en `avisos_whatsapp` (en segundo plano, con `fetch` + `keepalive`), para mostrar "Avisado hoy" o "Avisado hace 3 días" y no repetirlo.
+
 ## Resumen semanal de cobros
 
 `php artisan satnet:enviar-resumen-cobros` le manda a cada usuario del panel (no a los clientes) un correo con tres listas: quién vence en los próximos `SATNET_AVISO_DIAS` días, quién está en tolerancia y quién está vencido. Corre solo cada semana (`routes/console.php`), el mismo día y hora configurados arriba. Sirve para no tener que entrar al panel a revisar el dashboard o el calendario de cobros — el aviso llega a la bandeja de entrada.

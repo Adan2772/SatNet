@@ -103,6 +103,42 @@ class Suscripcion extends Model
             ->whereDate('fecha_proximo_pago', '<=', $hoy->copy()->addDays($dias));
     }
 
+    public function avisosWhatsapp(): HasMany
+    {
+        return $this->hasMany(AvisoWhatsapp::class);
+    }
+
+    public function ultimoAvisoWhatsapp(): HasOne
+    {
+        return $this->hasOne(AvisoWhatsapp::class)->latestOfMany();
+    }
+
+    /**
+     * Mensaje de WhatsApp para recordarle que su periodo ya terminó y cuánto debe.
+     * Ej.: "Hola María, te saludamos de SATNET. Tu periodo de internet terminó el 15 de
+     * noviembre y tienes 2 meses pendientes (noviembre a diciembre 2026), en total $700. …"
+     *
+     * @param  Collection<int, Carbon>|null  $adeudados
+     */
+    public function mensajeRecordatorio(?Collection $adeudados = null): string
+    {
+        $adeudados ??= $this->mesesAdeudados();
+        $cantidad = max(1, $adeudados->count());
+        $total = $cantidad * (float) $this->plan->precio;
+        $monto = '$'.number_format($total, fmod($total, 1) == 0 ? 0 : 2);
+        $meses = Pago::describirMeses($adeudados->isEmpty() ? [$this->fecha_proximo_pago] : $adeudados);
+        $nombre = strtok(trim($this->cliente->nombre), ' ') ?: $this->cliente->nombre;
+        $termino = ($adeudados->first() ?? $this->fecha_proximo_pago)->translatedFormat('j \d\e F');
+
+        $deuda = $cantidad === 1
+            ? "tienes 1 mes pendiente ({$meses}) de {$monto}"
+            : "tienes {$cantidad} meses pendientes ({$meses}), en total {$monto}";
+
+        return "Hola {$nombre}, te saludamos de ".config('app.name').". "
+            ."Tu periodo de internet terminó el {$termino} y {$deuda}. "
+            .'Puedes pagar cuando gustes; si ya pagaste, ignora este mensaje. ¡Gracias!';
+    }
+
     /** Máximo de meses que se pueden cobrar en un solo pago. */
     public const MAX_MESES = 24;
 

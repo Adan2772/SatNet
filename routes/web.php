@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\AvisoWhatsappController;
 use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CobroController;
@@ -30,6 +31,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('cobrar', [CobroController::class, 'index'])->name('cobrar');
     Route::get('cobrar/{suscripcion}', [CobroController::class, 'show'])->name('cobrar.show');
+
+    Route::get('avisar', [AvisoWhatsappController::class, 'index'])->name('avisos.index');
+    Route::post('suscripciones/{suscripcion}/avisos', [AvisoWhatsappController::class, 'store'])
+        ->name('avisos.store');
 
     Route::resource('clientes', ClienteController::class);
     Route::post('clientes/{cliente}/toggle-activo', [ClienteController::class, 'toggleActivo'])
