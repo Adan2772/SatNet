@@ -27,6 +27,8 @@ class EnlaceController extends Controller
                 'nullable', 'ip',
                 Rule::unique('enlaces', 'ip_asignada')->ignore($suscripcion->enlace?->id),
             ],
+            'usuario_antena' => ['nullable', 'string', 'max:100'],
+            'contrasena_antena' => ['nullable', 'string', 'max:200'],
             'mac_address' => ['nullable', 'string', 'max:32'],
             'tipo_antena' => ['nullable', 'string', 'max:255'],
             'nodo' => ['nullable', 'string', 'max:255'],

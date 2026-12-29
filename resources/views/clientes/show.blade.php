@@ -107,6 +107,21 @@
                             </div>
                             <dl class="space-y-1.5 text-base">
                                 <div class="flex justify-between gap-3"><dt class="text-ink/70">IP asignada</dt><dd class="font-mono">{{ $suscripcion->enlace->ip_asignada ?? '—' }}</dd></div>
+                                @if ($suscripcion->enlace->usuario_antena)
+                                    <div class="flex justify-between gap-3"><dt class="text-ink/70">Usuario</dt><dd class="font-mono">{{ $suscripcion->enlace->usuario_antena }}</dd></div>
+                                @endif
+                                @if ($suscripcion->enlace->contrasena_antena)
+                                    <div class="flex items-center justify-between gap-3">
+                                        <dt class="text-ink/70">Contraseña</dt>
+                                        <dd class="flex min-w-0 items-center gap-1">
+                                            <input id="ficha-contrasena-antena" type="password" readonly aria-label="Contraseña de la antena"
+                                                   value="{{ $suscripcion->enlace->contrasena_antena }}"
+                                                   class="w-36 min-w-0 border-0 bg-transparent p-0 text-right font-mono text-base focus:outline-none focus:ring-0">
+                                            <button type="button" data-ver-contrasena="ficha-contrasena-antena"
+                                                    class="rounded-lg px-2 py-1 text-sm font-bold text-brand-500 hover:bg-brand-50">Ver</button>
+                                        </dd>
+                                    </div>
+                                @endif
                                 <div class="flex justify-between gap-3"><dt class="text-ink/70">Antena / equipo</dt><dd class="text-right">{{ $suscripcion->enlace->tipo_antena ?? '—' }}</dd></div>
                                 <div class="flex justify-between gap-3"><dt class="text-ink/70">Nodo</dt><dd class="text-right">{{ $suscripcion->enlace->nodo ?? '—' }}</dd></div>
                                 <div class="flex justify-between gap-3"><dt class="text-ink/70">Instalado</dt><dd>{{ $suscripcion->enlace->fecha_instalacion->translatedFormat('d M Y') }}</dd></div>

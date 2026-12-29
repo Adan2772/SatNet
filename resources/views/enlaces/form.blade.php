@@ -78,9 +78,9 @@
             </div>
         </section>
 
-        <details class="tarjeta-form group" @if ($errors->hasAny(['ip_asignada', 'mac_address'])) open @endif>
+        <details class="tarjeta-form group" @if ($errors->hasAny(['ip_asignada', 'usuario_antena', 'contrasena_antena', 'mac_address']) || $enlace->ip_asignada || $enlace->usuario_antena) open @endif>
             <summary class="cursor-pointer list-none font-display text-lg font-bold">
-                🔧 Datos técnicos <span class="text-base font-normal text-ink/60">(IP, MAC, serie)</span>
+                🔧 Datos técnicos <span class="text-base font-normal text-ink/60">(IP, usuario y contraseña, MAC, serie)</span>
                 <span class="float-right text-brand-500 group-open:rotate-180">▾</span>
             </summary>
             <div class="mt-4 space-y-4">
@@ -90,6 +90,27 @@
                            placeholder="10.10.4.23" inputmode="decimal" class="campo font-mono">
                     @error('ip_asignada') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
                 </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="usuario_antena" class="etiqueta">👤 Usuario de la antena</label>
+                        <input id="usuario_antena" name="usuario_antena" value="{{ old('usuario_antena', $enlace->usuario_antena) }}"
+                               placeholder="Ej. ubnt" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" class="campo font-mono">
+                        @error('usuario_antena') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="contrasena_antena" class="etiqueta">🔑 Contraseña de la antena</label>
+                        <div class="relative">
+                            <input id="contrasena_antena" type="password" name="contrasena_antena"
+                                   value="{{ old('contrasena_antena', $enlace->contrasena_antena) }}"
+                                   autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"
+                                   class="campo pr-20 font-mono">
+                            <button type="button" data-ver-contrasena="contrasena_antena"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-sm font-bold text-brand-500">Ver</button>
+                        </div>
+                        @error('contrasena_antena') <p class="error-campo"><x-icon name="alert" class="h-5 w-5" /> {{ $message }}</p> @enderror
+                    </div>
+                </div>
+                <p class="ayuda">Para entrar a la configuración de la antena. La contraseña se guarda cifrada.</p>
                 <div>
                     <label for="mac_address" class="etiqueta">MAC del equipo</label>
                     <input id="mac_address" name="mac_address" value="{{ old('mac_address', $enlace->mac_address) }}"

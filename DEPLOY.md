@@ -221,3 +221,7 @@ Esta versión trae la migración `create_avisos_whatsapp_table` (solo crea una t
 ## Tarjeta de bienvenida (al actualizar producción)
 
 Esta versión trae la migración `create_ajustes_table` (solo crea una tabla nueva, no cambia datos). Después de extraer el paquete, corre `deploy.php?token=...&cmd=migrate` **antes** de borrar `deploy.php`, luego `cmd=cache-clear`. Sin esa migración, la ficha del cliente da error 500. La imagen necesita la extensión GD de PHP con FreeType; `cmd=php-info` muestra si está.
+
+## Usuario y contraseña de las antenas (al actualizar producción)
+
+Esta versión trae la migración `agregar_acceso_a_enlaces` (agrega dos columnas vacías a `enlaces`, no cambia datos). Corre `cmd=migrate` **antes** de borrar `deploy.php`, luego `cmd=cache-clear`. Las contraseñas de las antenas se cifran con `APP_KEY`: no cambies esa clave en el `.env` de producción, o ya no se podrán leer.

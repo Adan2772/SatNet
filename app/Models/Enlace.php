@@ -13,6 +13,8 @@ class Enlace extends Model
         'suscripcion_id',
         'nombre',
         'ip_asignada',
+        'usuario_antena',
+        'contrasena_antena',
         'mac_address',
         'tipo_antena',
         'nodo',
@@ -23,8 +25,12 @@ class Enlace extends Model
         'longitud',
     ];
 
+    /** La contraseña de la antena nunca sale en JSON ni en arreglos. */
+    protected $hidden = ['contrasena_antena'];
+
     protected $casts = [
         'fecha_instalacion' => 'date',
+        'contrasena_antena' => 'encrypted',
         'latitud' => 'decimal:7',
         'longitud' => 'decimal:7',
     ];

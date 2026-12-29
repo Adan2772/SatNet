@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Suscripcion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class EnlaceTest extends TestCase
@@ -77,5 +78,49 @@ class EnlaceTest extends TestCase
 
         $response->assertSessionDoesntHaveErrors();
         $this->assertDatabaseHas('enlaces', ['suscripcion_id' => $suscripcion->id, 'estado' => 'suspendido']);
+    }
+
+    public function test_guarda_usuario_y_contrasena_de_la_antena_con_la_contrasena_cifrada(): void
+    {
+        $admin = User::factory()->create();
+        $suscripcion = Suscripcion::factory()->venceEn(0)->create();
+        $datos = [
+            'nombre' => 'ENL-0002',
+            'ip_asignada' => '10.10.1.9',
+            'usuario_antena' => 'ubnt',
+            'contrasena_antena' => 'Clave#2026',
+            'fecha_instalacion' => '2026-01-15',
+            'estado' => 'activo',
+        ];
+
+        $this->actingAs($admin)->put(route('suscripciones.enlace.update', $suscripcion), $datos)
+            ->assertSessionDoesntHaveErrors();
+
+        $enlace = $suscripcion->fresh()->enlace;
+        $this->assertSame('ubnt', $enlace->usuario_antena);
+        $this->assertSame('Clave#2026', $enlace->contrasena_antena);
+
+        // En la base no queda la contraseña tal cual.
+        $guardada = DB::table('enlaces')->where('id', $enlace->id)->value('contrasena_antena');
+        $this->assertStringNotContainsString('Clave#2026', $guardada);
+
+        // En la ficha sale oculta, con un botón para verla.
+        $this->get(route('clientes.show', $suscripcion->cliente))
+            ->assertOk()
+            ->assertSee('ubnt')
+            ->assertSee('type="password" readonly', false)
+            ->assertSee('data-ver-contrasena="ficha-contrasena-antena"', false);
+
+        // Al editar, el formulario la trae para poder verla o cambiarla.
+        $this->get(route('suscripciones.enlace.edit', $suscripcion))
+            ->assertOk()
+            ->assertSee('value="Clave#2026"', false);
+
+        // Si se deja vacía, se quita.
+        $this->put(route('suscripciones.enlace.update', $suscripcion), ['usuario_antena' => '', 'contrasena_antena' => ''] + $datos)
+            ->assertSessionDoesntHaveErrors();
+
+        $this->assertNull($suscripcion->fresh()->enlace->usuario_antena);
+        $this->assertNull($suscripcion->fresh()->enlace->contrasena_antena);
     }
 }
